@@ -9,17 +9,19 @@ public class Cosecha {
     private String horaRecogida;
     private String lugarRecogida;
     private boolean activa;
+    private long fechaMillis;
     private List<ProductoCosecha> productos;
 
     public Cosecha() {}
 
-    public Cosecha(String id, String semana, String fechaRecogida, String horaRecogida, String lugarRecogida, boolean activa, List<ProductoCosecha> productos) {
+    public Cosecha(String id, String semana, String fechaRecogida, String horaRecogida, String lugarRecogida, boolean activa, long fechaMillis, List<ProductoCosecha> productos) {
         this.id = id;
         this.semana = semana;
         this.fechaRecogida = fechaRecogida;
         this.horaRecogida = horaRecogida;
         this.lugarRecogida = lugarRecogida;
         this.activa = activa;
+        this.fechaMillis = fechaMillis;
         this.productos = productos;
     }
 
@@ -35,6 +37,8 @@ public class Cosecha {
     public void setLugarRecogida(String lugarRecogida) { this.lugarRecogida = lugarRecogida; }
     public boolean isActiva() { return activa; }
     public void setActiva(boolean activa) { this.activa = activa; }
+    public long getFechaMillis() { return fechaMillis; }
+    public void setFechaMillis(long fechaMillis) { this.fechaMillis = fechaMillis; }
     public List<ProductoCosecha> getProductos() { return productos; }
     public void setProductos(List<ProductoCosecha> productos) { this.productos = productos; }
 }

@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Big leaf -->
+    <path
+        android:fillColor="#258D32"
+        android:pathData="M24,20 C24,11 32,5 40,4 C40,12 34,22 24,24 Z" />
+    <!-- Medium leaf -->
+    <path
+        android:fillColor="#579C49"
+        android:pathData="M18,22 C18,14 12,10 6,10 C6,18 11,24 18,24 Z" />
+    <!-- Center stem/sprout -->
+    <path
+        android:fillColor="#124B38"
+        android:pathData="M22,23 C22,17 26,12 31,10 C30,16 26,22 22,23 Z" />
+    <!-- First furrow -->
+    <path
+        android:fillColor="#258D32"
+        android:pathData="M10,29 C18,26 28,26 36,29 C37,30 36,31 35,31 C27,29 19,29 11,31 C10,31 9,30 10,29 Z" />
+    <!-- Second furrow -->
+    <path
+        android:fillColor="#579C49"
+        android:pathData="M14,35 C20,33 26,33 32,35 C33,36 32,37 31,37 C25,35 21,35 15,37 C14,37 13,36 14,35 Z" />
+</vector>

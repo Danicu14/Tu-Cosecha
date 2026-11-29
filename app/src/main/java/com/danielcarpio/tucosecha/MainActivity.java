@@ -70,11 +70,28 @@ public class MainActivity extends AppCompatActivity {
         tabNoticias.setOnClickListener(v -> seleccionar(2));
         tabZona.setOnClickListener(v -> seleccionar(3));
 
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        boolean esAdminDirecto = currentUser != null && "dcuzqui@gmail.com".equalsIgnoreCase(currentUser.getEmail());
+
         if (savedInstanceState != null) {
-            posicionActual = savedInstanceState.getInt(CLAVE_PESTANA_SELECCIONADA, 0);
+            posicionActual = savedInstanceState.getInt(CLAVE_PESTANA_SELECCIONADA, esAdminDirecto ? 3 : 0);
             seleccionar(posicionActual);
         } else {
-            seleccionar(0);
+            seleccionar(esAdminDirecto ? 3 : 0);
+        }
+
+        if (currentUser != null && !GestorSesion.esInvitado() && !esAdminDirecto) {
+            FirebaseFirestore.getInstance().collection("usuarios").document(currentUser.getUid()).get()
+                    .addOnSuccessListener(doc -> {
+                        if (doc.exists()) {
+                            String rol = doc.getString("rol");
+                            if ("administrador".equalsIgnoreCase(rol) || "hortelano".equalsIgnoreCase(rol)) {
+                                if (savedInstanceState == null && posicionActual == 0) {
+                                    seleccionar(3);
+                                }
+                            }
+                        }
+                    });
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

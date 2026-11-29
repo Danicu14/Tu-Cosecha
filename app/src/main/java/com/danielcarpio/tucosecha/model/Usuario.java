@@ -46,4 +46,10 @@ public class Usuario {
     public void setFechaInicioPlan(String fechaInicioPlan) { this.fechaInicioPlan = fechaInicioPlan; }
     public Map<String, Object> getDireccion() { return direccion; }
     public void setDireccion(Map<String, Object> direccion) { this.direccion = direccion; }
+
+    public boolean esAdministrador() {
+        return "administrador".equalsIgnoreCase(rol)
+                || "hortelano".equalsIgnoreCase(rol)
+                || (email != null && email.equalsIgnoreCase("dcuzqui@gmail.com"));
+    }
 }

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F9E8"
+    android:fitsSystemWindows="true">
+
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarListaChats"
+        android:layout_marginTop="20dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarListaChats"
+        android:layout_marginTop="30dp" />
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarListaChats"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:title="Chats de Usuarios"
+        app:titleTextColor="#124B38"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvListaChats"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:padding="12dp"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toBottomOf="@id/toolbarListaChats"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/progressChatsLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="#258D32"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/rvListaChats"
+        app:layout_constraintBottom_toBottomOf="@id/rvListaChats"
+        app:layout_constraintStart_toStartOf="@id/rvListaChats"
+        app:layout_constraintEnd_toEndOf="@id/rvListaChats" />
+
+    <TextView
+        android:id="@+id/tvChatsEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No hay mensajes de usuarios todavía"
+        android:fontFamily="@font/poppins_medium"
+        android:textSize="16sp"
+        android:textColor="#64746B"
+        android:visibility="gone"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="@id/rvListaChats"
+        app:layout_constraintBottom_toBottomOf="@id/rvListaChats"
+        app:layout_constraintStart_toStartOf="@id/rvListaChats"
+        app:layout_constraintEnd_toEndOf="@id/rvListaChats" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

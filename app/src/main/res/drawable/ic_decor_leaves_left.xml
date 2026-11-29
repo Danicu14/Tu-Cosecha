@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="70dp"
+    android:height="180dp"
+    android:viewportWidth="70"
+    android:viewportHeight="180">
+    <!-- Top leaf pointing inwards -->
+    <path
+        android:fillColor="#579C49"
+        android:fillAlpha="0.75"
+        android:pathData="M0,25 C20,22 52,38 64,62 C48,70 18,58 0,46 Z" />
+    <!-- Middle leaf -->
+    <path
+        android:fillColor="#78B96C"
+        android:fillAlpha="0.8"
+        android:pathData="M0,80 C26,80 68,105 70,132 C52,140 18,122 0,105 Z" />
+    <!-- Bottom small leaf -->
+    <path
+        android:fillColor="#95D388"
+        android:fillAlpha="0.75"
+        android:pathData="M0,140 C18,145 42,158 50,175 C34,178 12,166 0,154 Z" />
+</vector>

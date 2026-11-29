@@ -3,11 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp"
-    app:cardCornerRadius="16dp"
+    android:layout_margin="6dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="22dp"
     app:cardElevation="2dp"
-    app:strokeWidth="0dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="#EFF3E6"
     android:clickable="true"
     android:focusable="true">
 
@@ -16,21 +17,31 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/imgNoticiaCard"
+        <!-- Top Image Container -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:scaleType="centerCrop"
-            android:visibility="gone"
-            android:background="?attr/colorSurfaceVariant"
-            android:contentDescription="@string/app_name" />
+            android:layout_height="160dp">
 
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgNoticiaCard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.TuCosecha.TopRounded22"
+                android:contentDescription="@string/app_name" />
+
+        </FrameLayout>
+
+        <!-- Content Block -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="14dp">
 
+            <!-- Top Row: Category Chip and Date -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -42,7 +53,8 @@
                     android:id="@+id/chipCategoriaNoticia"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:textSize="11sp"
                     android:minHeight="24dp"
                     app:chipMinHeight="24dp"
                     app:chipStrokeWidth="0dp" />
@@ -56,26 +68,33 @@
                     android:id="@+id/tvFechaNoticia"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/poppins_medium"
                     android:textSize="12sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="#64746B" />
 
             </LinearLayout>
 
+            <!-- Title in Poppins SemiBold -->
             <TextView
                 android:id="@+id/tvTituloNoticia"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="18sp"
+                android:fontFamily="@font/poppins_semibold"
+                android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="#124B38"
+                android:maxLines="2"
+                android:ellipsize="end" />
 
+            <!-- Summary in Poppins Regular -->
             <TextView
                 android:id="@+id/tvResumenNoticia"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_regular"
                 android:textSize="14sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:layout_marginTop="6dp"
+                android:textColor="#64746B"
+                android:layout_marginTop="4dp"
                 android:maxLines="3"
                 android:ellipsize="end" />
 

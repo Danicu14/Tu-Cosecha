@@ -1,39 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/colorSurface"
+    android:background="#F8F9E8"
     android:fitsSystemWindows="true">
+
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPedidosAdmin"
+        android:layout_marginTop="20dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPedidosAdmin"
+        android:layout_marginTop="30dp" />
+
+    <!-- Soft Green Waves in Bottom Background -->
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_decor_bottom_waves"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarPedidosAdmin"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:navigationIcon="@android:drawable/ic_menu_revert"
         app:title="Gestión de Pedidos"
-        app:titleTextColor="?attr/colorPrimary" />
+        app:titleTextColor="#124B38"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <ProgressBar
         android:id="@+id/progressAdminLoading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginVertical="32dp"
-        android:visibility="gone" />
+        android:indeterminateTint="#258D32"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/scrollPedidosAdmin"
+        app:layout_constraintBottom_toBottomOf="@id/scrollPedidosAdmin"
+        app:layout_constraintStart_toStartOf="@id/scrollPedidosAdmin"
+        app:layout_constraintEnd_toEndOf="@id/scrollPedidosAdmin" />
 
-    <androidx.core.widget.NestedScrollView
+    <ScrollView
         android:id="@+id/scrollPedidosAdmin"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPedidosAdmin"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="16dp"
+            android:paddingBottom="48dp">
 
             <!-- Selector de cosecha -->
             <com.google.android.material.textfield.TextInputLayout
@@ -43,6 +88,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:hint="Cosecha seleccionada"
+                app:boxBackgroundColor="#FFFFFF"
                 app:boxCornerRadiusBottomEnd="16dp"
                 app:boxCornerRadiusBottomStart="16dp"
                 app:boxCornerRadiusTopEnd="16dp"
@@ -53,9 +99,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none"
+                    android:fontFamily="@font/poppins_regular"
                     android:paddingVertical="14dp"
                     android:textSize="15sp"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="#124B38" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -64,11 +111,11 @@
                 android:id="@+id/cardTotalPreparar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="22dp"
                 app:cardElevation="2dp"
-                app:cardBackgroundColor="#E8F5E9"
+                app:cardBackgroundColor="#EAF6D2"
                 app:strokeWidth="1dp"
-                app:strokeColor="#C8E6C9"
+                app:strokeColor="#D6E8B7"
                 android:layout_marginBottom="16dp">
 
                 <LinearLayout
@@ -81,17 +128,19 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Total a preparar"
+                        android:fontFamily="@font/poppins_bold"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="#1F5A2A" />
+                        android:textColor="#124B38" />
 
                     <TextView
                         android:id="@+id/tvSemanaCosechaAdmin"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Cosecha activa"
+                        android:fontFamily="@font/poppins_regular"
                         android:textSize="13sp"
-                        android:textColor="#2E7D32"
+                        android:textColor="#579C49"
                         android:layout_marginTop="2dp"
                         android:layout_marginBottom="8dp" />
 
@@ -100,8 +149,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Sin pedidos confirmados todavía"
+                        android:fontFamily="@font/poppins_medium"
                         android:textSize="14sp"
-                        android:textColor="#1B5E20"
+                        android:textColor="#124B38"
                         android:lineSpacingExtra="4dp" />
 
                 </LinearLayout>
@@ -129,35 +179,45 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
-                        android:text="Por preparar" />
+                        android:text="Por preparar"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipFiltroCancelaciones"
                         style="@style/Widget.TuCosecha.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Cancelaciones" />
+                        android:text="Cancelaciones"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipFiltroEnReparto"
                         style="@style/Widget.TuCosecha.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="En reparto" />
+                        android:text="En reparto"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipFiltroEntregados"
                         style="@style/Widget.TuCosecha.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Entregados" />
+                        android:text="Entregados"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipFiltroCancelados"
                         style="@style/Widget.TuCosecha.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Cancelados" />
+                        android:text="Cancelados"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textSize="12sp" />
 
                 </com.google.android.material.chip.ChipGroup>
 
@@ -178,9 +238,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="No hay pedidos en esta sección"
+                    android:fontFamily="@font/poppins_medium"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="#64746B"
                     android:gravity="center" />
 
             </LinearLayout>
@@ -199,9 +260,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Error al cargar pedidos"
+                    android:fontFamily="@font/poppins_bold"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/rojo_tomate"
+                    android:textColor="#E8401C"
                     android:gravity="center" />
 
                 <com.google.android.material.button.MaterialButton
@@ -210,6 +272,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
                     android:text="Reintentar"
+                    android:fontFamily="@font/poppins_semibold"
                     android:layout_marginTop="16dp" />
 
             </LinearLayout>
@@ -223,6 +286,6 @@
 
         </LinearLayout>
 
-    </androidx.core.widget.NestedScrollView>
+    </ScrollView>
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

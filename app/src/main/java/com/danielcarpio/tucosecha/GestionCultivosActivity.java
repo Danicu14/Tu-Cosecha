@@ -112,7 +112,7 @@ public class GestionCultivosActivity extends AppCompatActivity {
                     }
 
                     Usuario usuario = documentSnapshot.toObject(Usuario.class);
-                    if (usuario == null || !"administrador".equalsIgnoreCase(usuario.getRol())) {
+                    if (usuario == null || !usuario.esAdministrador()) {
                         Mensajes.mostrarError(findViewById(android.R.id.content), "Acceso solo para el hortelano");
                         finish();
                         return;

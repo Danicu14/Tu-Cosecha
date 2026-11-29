@@ -19,7 +19,6 @@ import com.danielcarpio.tucosecha.MiPlanActivity;
 import com.danielcarpio.tucosecha.R;
 import com.danielcarpio.tucosecha.RegistroActivity;
 import com.danielcarpio.tucosecha.model.Usuario;
-import com.danielcarpio.tucosecha.util.DatosEjemplo;
 import com.danielcarpio.tucosecha.util.GestorSesion;
 import com.danielcarpio.tucosecha.util.Mensajes;
 import com.google.android.material.button.MaterialButton;
@@ -32,19 +31,21 @@ import com.google.firebase.firestore.ListenerRegistration;
 
 public class CuentaFragment extends Fragment {
 
-    private TextView tvUserName, tvUserEmail, tvUserInitials, tvBadgeCancelaciones;
+    private TextView tvUserName, tvUserEmail, tvUserInitials, tvBadgeCancelaciones, tvBadgeChatsUnread;
     private Chip chipPlan;
     private MaterialButton btnLogout;
     private View btnMyPlan, btnMisDatos, btnMisPedidos;
-    private MaterialButton btnCargarEjemplo, btnCargarNoticiasEjemplo, btnCargarPlanesEjemplo, btnCargarCosechaEjemplo;
-    private View cardAdminTools, cardPanelHortelano;
-    private MaterialButton btnOptionPedidosAdmin;
+    private View cardPanelHortelano;
+    private View cardOptionMiPlan, cardOptionMisDatos, cardOptionMisPedidos;
+    private View btnOptionPedidosAdmin;
     private View layoutGuestAccount, layoutLoggedAccount;
     private MaterialButton btnLoginFromAccount, btnRegisterFromAccount;
 
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
     private ListenerRegistration cancelacionesListener;
+    private ListenerRegistration chatsUnreadListener;
+    private boolean esAdmin = false;
 
     @Nullable
     @Override
@@ -65,14 +66,13 @@ public class CuentaFragment extends Fragment {
         btnMyPlan = view.findViewById(R.id.btnMyPlan);
         btnMisDatos = view.findViewById(R.id.btnMisDatos);
         btnMisPedidos = view.findViewById(R.id.btnMisPedidos);
-        btnCargarEjemplo = view.findViewById(R.id.btnCargarEjemplo);
-        btnCargarNoticiasEjemplo = view.findViewById(R.id.btnCargarNoticiasEjemplo);
-        btnCargarPlanesEjemplo = view.findViewById(R.id.btnCargarPlanesEjemplo);
-        btnCargarCosechaEjemplo = view.findViewById(R.id.btnCargarCosechaEjemplo);
-        cardAdminTools = view.findViewById(R.id.cardAdminTools);
+        cardOptionMiPlan = view.findViewById(R.id.cardOptionMiPlan);
+        cardOptionMisDatos = view.findViewById(R.id.cardOptionMisDatos);
+        cardOptionMisPedidos = view.findViewById(R.id.cardOptionMisPedidos);
         cardPanelHortelano = view.findViewById(R.id.cardPanelHortelano);
         btnOptionPedidosAdmin = view.findViewById(R.id.btnOptionPedidosAdmin);
         tvBadgeCancelaciones = view.findViewById(R.id.tvBadgeCancelaciones);
+        tvBadgeChatsUnread = view.findViewById(R.id.tvBadgeChatsUnread);
         btnLoginFromAccount = view.findViewById(R.id.btnLoginFromAccount);
         btnRegisterFromAccount = view.findViewById(R.id.btnRegisterFromAccount);
 
@@ -128,134 +128,56 @@ public class CuentaFragment extends Fragment {
             });
         }
 
-        View tarjetaOpcionMiPlan = view.findViewById(R.id.cardOptionMiPlan);
-        if (tarjetaOpcionMiPlan != null) tarjetaOpcionMiPlan.setOnClickListener(v -> {
+        if (cardOptionMiPlan != null) cardOptionMiPlan.setOnClickListener(v -> {
             if (btnMyPlan != null) btnMyPlan.performClick();
         });
 
-        View tarjetaOpcionMisDatos = view.findViewById(R.id.cardOptionMisDatos);
-        if (tarjetaOpcionMisDatos != null) tarjetaOpcionMisDatos.setOnClickListener(v -> {
+        if (cardOptionMisDatos != null) cardOptionMisDatos.setOnClickListener(v -> {
             if (btnMisDatos != null) btnMisDatos.performClick();
         });
 
-        View tarjetaOpcionMisPedidos = view.findViewById(R.id.cardOptionMisPedidos);
-        if (tarjetaOpcionMisPedidos != null) tarjetaOpcionMisPedidos.setOnClickListener(v -> {
+        if (cardOptionMisPedidos != null) cardOptionMisPedidos.setOnClickListener(v -> {
             if (btnMisPedidos != null) btnMisPedidos.performClick();
         });
 
-        if (btnOptionPedidosAdmin != null) {
-            btnOptionPedidosAdmin.setOnClickListener(v -> startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.PedidosAdminActivity.class)));
-        }
+        View btnChatHortelano = view.findViewById(R.id.btnChatHortelano);
+        View cardOptionChat = view.findViewById(R.id.cardOptionChat);
+        View.OnClickListener listenerChat = v -> {
+            if (GestorSesion.esInvitado()) {
+                mostrarDialogoAccesoInvitado();
+            } else {
+                if (esAdmin) {
+                    startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.ListaChatsAdminActivity.class));
+                } else {
+                    startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.ChatActivity.class));
+                }
+            }
+        };
+        if (btnChatHortelano != null) btnChatHortelano.setOnClickListener(listenerChat);
+        if (cardOptionChat != null) cardOptionChat.setOnClickListener(listenerChat);
 
+        View cardOptionPedidosAdmin = view.findViewById(R.id.cardOptionPedidosAdmin);
+        View.OnClickListener listenerPedidosAdmin = v -> startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.PedidosAdminActivity.class));
+        if (cardOptionPedidosAdmin != null) cardOptionPedidosAdmin.setOnClickListener(listenerPedidosAdmin);
+        if (btnOptionPedidosAdmin != null) btnOptionPedidosAdmin.setOnClickListener(listenerPedidosAdmin);
 
+        View cardOptionCosechaAdmin = view.findViewById(R.id.cardOptionCosechaAdmin);
+        View btnOptionCosechaAdmin = view.findViewById(R.id.btnOptionCosechaAdmin);
+        View.OnClickListener listenerCosecha = v -> startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.PublicarCosechaActivity.class));
+        if (cardOptionCosechaAdmin != null) cardOptionCosechaAdmin.setOnClickListener(listenerCosecha);
+        if (btnOptionCosechaAdmin != null) btnOptionCosechaAdmin.setOnClickListener(listenerCosecha);
 
-        if (btnCargarEjemplo != null) {
-            btnCargarEjemplo.setOnClickListener(v -> {
-                btnCargarEjemplo.setEnabled(false);
-                btnCargarEjemplo.setText("Cargando huerto...");
-                DatosEjemplo.cargarDatosEjemplo(new DatosEjemplo.OnDataLoadedListener() {
-                    @Override
-                    public void onSuccess(int count) {
-                        if (isAdded()) {
-                            btnCargarEjemplo.setEnabled(true);
-                            btnCargarEjemplo.setText("Cargar huerto de ejemplo");
-                            Mensajes.mostrarExito(btnCargarEjemplo, "Huerto de ejemplo cargado con éxito (" + count + ")");
-                        }
-                    }
+        View cardOptionCultivosAdmin = view.findViewById(R.id.cardOptionCultivosAdmin);
+        View btnOptionCultivosAdmin = view.findViewById(R.id.btnOptionCultivosAdmin);
+        View.OnClickListener listenerCultivos = v -> startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.GestionCultivosActivity.class));
+        if (cardOptionCultivosAdmin != null) cardOptionCultivosAdmin.setOnClickListener(listenerCultivos);
+        if (btnOptionCultivosAdmin != null) btnOptionCultivosAdmin.setOnClickListener(listenerCultivos);
 
-                    @Override
-                    public void onError(Exception e) {
-                        if (isAdded()) {
-                            btnCargarEjemplo.setEnabled(true);
-                            btnCargarEjemplo.setText("Cargar huerto de ejemplo");
-                            Log.e("CARGA_DATOS", "Error al cargar huerto: " + e.getMessage(), e);
-                            Mensajes.mostrarError(btnCargarEjemplo, e.getMessage());
-                        }
-                    }
-                });
-            });
-        }
-
-        if (btnCargarNoticiasEjemplo != null) {
-            btnCargarNoticiasEjemplo.setOnClickListener(v -> {
-                btnCargarNoticiasEjemplo.setEnabled(false);
-                btnCargarNoticiasEjemplo.setText("Cargando noticias...");
-                DatosEjemplo.cargarNoticiasEjemplo(new DatosEjemplo.OnNoticiasLoadedListener() {
-                    @Override
-                    public void onSuccess(int count) {
-                        if (isAdded()) {
-                            btnCargarNoticiasEjemplo.setEnabled(true);
-                            btnCargarNoticiasEjemplo.setText("Cargar noticias de ejemplo");
-                            Mensajes.mostrarExito(btnCargarNoticiasEjemplo, "Noticias de ejemplo cargadas con éxito (" + count + ")");
-                        }
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-                        if (isAdded()) {
-                            btnCargarNoticiasEjemplo.setEnabled(true);
-                            btnCargarNoticiasEjemplo.setText("Cargar noticias de ejemplo");
-                            Log.e("CARGA_DATOS", "Error al cargar noticias: " + e.getMessage(), e);
-                            Mensajes.mostrarError(btnCargarNoticiasEjemplo, e.getMessage());
-                        }
-                    }
-                });
-            });
-        }
-
-        if (btnCargarPlanesEjemplo != null) {
-            btnCargarPlanesEjemplo.setOnClickListener(v -> {
-                btnCargarPlanesEjemplo.setEnabled(false);
-                btnCargarPlanesEjemplo.setText("Cargando planes...");
-                DatosEjemplo.cargarPlanesEjemplo(new DatosEjemplo.OnPlanesLoadedListener() {
-                    @Override
-                    public void onSuccess(int count) {
-                        if (isAdded()) {
-                            btnCargarPlanesEjemplo.setEnabled(true);
-                            btnCargarPlanesEjemplo.setText("Cargar planes de ejemplo");
-                            Mensajes.mostrarExito(btnCargarPlanesEjemplo, "Planes de ejemplo cargados con éxito (" + count + ")");
-                        }
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-                        if (isAdded()) {
-                            btnCargarPlanesEjemplo.setEnabled(true);
-                            btnCargarPlanesEjemplo.setText("Cargar planes de ejemplo");
-                            Log.e("CARGA_DATOS", "Error al cargar planes: " + e.getMessage(), e);
-                            Mensajes.mostrarError(btnCargarPlanesEjemplo, e.getMessage());
-                        }
-                    }
-                });
-            });
-        }
-
-        if (btnCargarCosechaEjemplo != null) {
-            btnCargarCosechaEjemplo.setOnClickListener(v -> {
-                btnCargarCosechaEjemplo.setEnabled(false);
-                btnCargarCosechaEjemplo.setText("Cargando cosecha...");
-                DatosEjemplo.cargarCosechaEjemplo(new DatosEjemplo.OnCosechaLoadedListener() {
-                    @Override
-                    public void onSuccess() {
-                        if (isAdded()) {
-                            btnCargarCosechaEjemplo.setEnabled(true);
-                            btnCargarCosechaEjemplo.setText("Cargar cosecha de ejemplo");
-                            Mensajes.mostrarExito(btnCargarCosechaEjemplo, "Cosecha de ejemplo creada con éxito");
-                        }
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-                        if (isAdded()) {
-                            btnCargarCosechaEjemplo.setEnabled(true);
-                            btnCargarCosechaEjemplo.setText("Cargar cosecha de ejemplo");
-                            Log.e("CARGA_DATOS", "Error al cargar cosecha: " + e.getMessage(), e);
-                            Mensajes.mostrarError(btnCargarCosechaEjemplo, e.getMessage());
-                        }
-                    }
-                });
-            });
-        }
+        View cardOptionSuscripcionesAdmin = view.findViewById(R.id.cardOptionSuscripcionesAdmin);
+        View.OnClickListener listenerSuscripciones = v -> startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.SuscripcionesAdminActivity.class));
+        if (cardOptionSuscripcionesAdmin != null) cardOptionSuscripcionesAdmin.setOnClickListener(listenerSuscripciones);
+        View btnOptionSuscripcionesAdmin = view.findViewById(R.id.btnOptionSuscripcionesAdmin);
+        if (btnOptionSuscripcionesAdmin != null) btnOptionSuscripcionesAdmin.setOnClickListener(listenerSuscripciones);
 
         if (btnLogout != null) {
             btnLogout.setOnClickListener(v -> {
@@ -288,10 +210,34 @@ public class CuentaFragment extends Fragment {
                 .show();
     }
 
+    private void aplicarModoAdmin(boolean esAdmin) {
+        if (esAdmin) {
+            if (chipPlan != null) chipPlan.setVisibility(View.GONE);
+            if (cardOptionMiPlan != null) cardOptionMiPlan.setVisibility(View.GONE);
+            if (cardOptionMisDatos != null) cardOptionMisDatos.setVisibility(View.GONE);
+            if (cardOptionMisPedidos != null) cardOptionMisPedidos.setVisibility(View.GONE);
+            if (cardPanelHortelano != null) cardPanelHortelano.setVisibility(View.VISIBLE);
+            escucharSolicitudesCancelacion();
+            escucharChatsSinLeer();
+        } else {
+            if (chipPlan != null) chipPlan.setVisibility(View.VISIBLE);
+            if (cardOptionMiPlan != null) cardOptionMiPlan.setVisibility(View.VISIBLE);
+            if (cardOptionMisDatos != null) cardOptionMisDatos.setVisibility(View.VISIBLE);
+            if (cardOptionMisPedidos != null) cardOptionMisPedidos.setVisibility(View.VISIBLE);
+            if (cardPanelHortelano != null) cardPanelHortelano.setVisibility(View.GONE);
+            detenerEscuchaCancelaciones();
+            detenerEscuchaChats();
+        }
+    }
+
     private void cargarDatosUsuario() {
         FirebaseUser usuarioActual = mAuth.getCurrentUser();
         if (usuarioActual != null) {
             String uid = usuarioActual.getUid();
+            boolean esAdminDirecto = "dcuzqui@gmail.com".equalsIgnoreCase(usuarioActual.getEmail());
+            if (esAdminDirecto) {
+                aplicarModoAdmin(true);
+            }
             db.collection("usuarios").document(uid).get()
                     .addOnSuccessListener(documentSnapshot -> {
                         if (documentSnapshot.exists()) {
@@ -303,25 +249,20 @@ public class CuentaFragment extends Fragment {
                                 if (tvUserName != null) tvUserName.setText(nombre + " " + apellidos);
                                 if (tvUserEmail != null) tvUserEmail.setText(usuario.getEmail());
 
-                                if ("administrador".equalsIgnoreCase(usuario.getRol())) {
-                                    if (cardAdminTools != null) cardAdminTools.setVisibility(View.VISIBLE);
-                                    if (cardPanelHortelano != null) cardPanelHortelano.setVisibility(View.VISIBLE);
-                                    escucharSolicitudesCancelacion();
-                                } else {
-                                    if (cardAdminTools != null) cardAdminTools.setVisibility(View.GONE);
-                                    if (cardPanelHortelano != null) cardPanelHortelano.setVisibility(View.GONE);
-                                    detenerEscuchaCancelaciones();
-                                }
+                                esAdmin = usuario.esAdministrador() || esAdminDirecto;
+                                aplicarModoAdmin(esAdmin);
 
-                                String plan = usuario.getPlan() != null ? usuario.getPlan() : "ninguno";
-                                if (chipPlan != null) {
-                                    chipPlan.setText("Plan: " + plan);
-                                    if (plan.equalsIgnoreCase("ninguno")) {
-                                        chipPlan.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#E0E0E0")));
-                                        chipPlan.setTextColor(Color.parseColor("#424242"));
-                                    } else {
-                                        chipPlan.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#C8E6C9")));
-                                        chipPlan.setTextColor(Color.parseColor("#1F5A2A"));
+                                if (!esAdmin) {
+                                    String plan = usuario.getPlan() != null ? usuario.getPlan() : "ninguno";
+                                    if (chipPlan != null) {
+                                        chipPlan.setText("Plan: " + plan);
+                                        if (plan.equalsIgnoreCase("ninguno")) {
+                                            chipPlan.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#E0E0E0")));
+                                            chipPlan.setTextColor(Color.parseColor("#424242"));
+                                        } else {
+                                            chipPlan.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#C8E6C9")));
+                                            chipPlan.setTextColor(Color.parseColor("#1F5A2A"));
+                                        }
                                     }
                                 }
 
@@ -373,10 +314,34 @@ public class CuentaFragment extends Fragment {
         }
     }
 
+    private void escucharChatsSinLeer() {
+        if (chatsUnreadListener != null) chatsUnreadListener.remove();
+        chatsUnreadListener = db.collection("chats")
+                .whereEqualTo("unreadAdmin", true)
+                .addSnapshotListener((value, error) -> {
+                    if (!isAdded() || tvBadgeChatsUnread == null) return;
+                    if (value != null && !value.isEmpty()) {
+                        int count = value.size();
+                        tvBadgeChatsUnread.setText(String.valueOf(count));
+                        tvBadgeChatsUnread.setVisibility(View.VISIBLE);
+                    } else {
+                        tvBadgeChatsUnread.setVisibility(View.GONE);
+                    }
+                });
+    }
+
+    private void detenerEscuchaChats() {
+        if (chatsUnreadListener != null) {
+            chatsUnreadListener.remove();
+            chatsUnreadListener = null;
+        }
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         detenerEscuchaCancelaciones();
+        detenerEscuchaChats();
     }
 
     @Override

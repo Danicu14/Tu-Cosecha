@@ -238,7 +238,7 @@ public class PublicarCosechaActivity extends AppCompatActivity {
                     }
 
                     Usuario usuario = documentSnapshot.toObject(Usuario.class);
-                    if (usuario == null || !"administrador".equalsIgnoreCase(usuario.getRol())) {
+                    if (usuario == null || !usuario.esAdministrador()) {
                         Mensajes.mostrarError(findViewById(android.R.id.content), "Acceso solo para el hortelano");
                         finish();
                         return;
@@ -514,6 +514,7 @@ public class PublicarCosechaActivity extends AppCompatActivity {
         nuevaCosecha.put("lugarRecogida", lugarRecogidaTexto);
         nuevaCosecha.put("productos", productos);
         nuevaCosecha.put("fechaPublicacion", FieldValue.serverTimestamp());
+        nuevaCosecha.put("fechaMillis", System.currentTimeMillis());
 
         db.collection("cosechas").get()
                 .addOnSuccessListener(snapshots -> {

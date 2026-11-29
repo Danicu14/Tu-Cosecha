@@ -3,14 +3,66 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:fillViewport="true"
-    android:fitsSystemWindows="true">
+    android:background="#F8F9E8"
+    android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp">
+        android:padding="20dp">
+
+        <!-- Decorative Botanical Leaves on Left Margin -->
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="170dp"
+            android:src="@drawable/ic_decor_leaves_left"
+            android:scaleType="fitStart"
+            android:importantForAccessibility="no"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="80dp" />
+
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="170dp"
+            android:src="@drawable/ic_decor_leaves_left"
+            android:scaleType="fitStart"
+            android:importantForAccessibility="no"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="420dp" />
+
+        <!-- Decorative Botanical Leaves on Right Margin -->
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="170dp"
+            android:src="@drawable/ic_decor_leaves_right"
+            android:scaleType="fitEnd"
+            android:importantForAccessibility="no"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="100dp" />
+
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="170dp"
+            android:src="@drawable/ic_decor_leaves_right"
+            android:scaleType="fitEnd"
+            android:importantForAccessibility="no"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="460dp" />
+
+        <!-- Soft Green Waves in Bottom Background -->
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="100dp"
+            android:src="@drawable/ic_decor_bottom_waves"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbarNuevaNoticia"
@@ -18,7 +70,7 @@
             android:layout_height="wrap_content"
             app:navigationIcon="@drawable/abc_ic_ab_back_material"
             app:title="Nueva Noticia"
-            app:titleTextColor="?attr/colorPrimary"
+            app:titleTextColor="#124B38"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -29,10 +81,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="2dp"
             app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorSurfaceVariant"
+            app:strokeColor="#EFF3E6"
             app:layout_constraintTop_toBottomOf="@id/toolbarNuevaNoticia"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -48,8 +101,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Añadir foto del huerto"
+                    android:fontFamily="@font/poppins_medium"
                     android:textSize="14sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="#124B38"
                     android:layout_marginBottom="12dp" />
 
                 <!-- Buttons for Gallery & Camera -->
@@ -63,21 +117,37 @@
                         android:id="@+id/btnGaleria"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_weight="1"
                         android:text="Galería"
-                        app:cornerRadius="12dp"
-                        android:layout_marginEnd="8dp" />
+                        android:fontFamily="@font/poppins_semibold"
+                        android:textColor="#258D32"
+                        app:strokeColor="#258D32"
+                        app:strokeWidth="1.5dp"
+                        android:backgroundTint="@android:color/white"
+                        app:icon="@android:drawable/ic_menu_gallery"
+                        app:iconTint="#258D32"
+                        app:iconGravity="textStart"
+                        app:cornerRadius="24dp"
+                        android:layout_marginEnd="6dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCamara"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_weight="1"
                         android:text="Hacer foto"
-                        app:cornerRadius="12dp"
-                        android:layout_marginStart="8dp" />
+                        android:fontFamily="@font/poppins_semibold"
+                        android:textColor="#258D32"
+                        app:strokeColor="#258D32"
+                        app:strokeWidth="1.5dp"
+                        android:backgroundTint="@android:color/white"
+                        app:icon="@android:drawable/ic_menu_camera"
+                        app:iconTint="#258D32"
+                        app:iconGravity="textStart"
+                        app:cornerRadius="24dp"
+                        android:layout_marginStart="6dp" />
 
                 </LinearLayout>
 
@@ -120,6 +190,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            app:boxBackgroundColor="#FFFFFF"
             app:boxCornerRadiusTopStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
@@ -133,6 +204,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Título"
+                android:fontFamily="@font/poppins_regular"
                 android:inputType="textCapSentences"
                 android:maxLines="2" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -143,6 +215,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            app:boxBackgroundColor="#FFFFFF"
             app:boxCornerRadiusTopStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
@@ -156,6 +229,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Resumen"
+                android:fontFamily="@font/poppins_regular"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="3" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -166,6 +240,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            app:boxBackgroundColor="#FFFFFF"
             app:boxCornerRadiusTopStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
@@ -180,6 +255,7 @@
                 android:layout_height="150dp"
                 android:gravity="top|start"
                 android:hint="Contenido completo"
+                android:fontFamily="@font/poppins_regular"
                 android:inputType="textCapSentences|textMultiLine" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -189,6 +265,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            app:boxBackgroundColor="#FFFFFF"
             app:boxCornerRadiusTopStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
@@ -202,17 +279,21 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Categoría"
+                android:fontFamily="@font/poppins_regular"
                 android:inputType="none" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPublicarNoticia"
+            style="@style/Widget.TuCosecha.Button"
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
             android:text="Publicar noticia"
+            android:fontFamily="@font/poppins_bold"
             android:textSize="16sp"
-            app:cornerRadius="16dp"
+            android:backgroundTint="#258D32"
+            app:cornerRadius="28dp"
             app:layout_constraintTop_toBottomOf="@id/tilCategoria"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

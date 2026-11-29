@@ -119,7 +119,11 @@ public class NoticiasFragment extends Fragment {
                     .addOnSuccessListener(documentSnapshot -> {
                         if (documentSnapshot.exists()) {
                             String rol = documentSnapshot.getString("rol");
-                            esAdmin = "administrador".equalsIgnoreCase(rol);
+                            String email = documentSnapshot.getString("email");
+                            if (email == null && usuario.getEmail() != null) email = usuario.getEmail();
+                            esAdmin = "administrador".equalsIgnoreCase(rol)
+                                    || "hortelano".equalsIgnoreCase(rol)
+                                    || "dcuzqui@gmail.com".equalsIgnoreCase(email);
                             if (esAdmin) {
                                 fabNuevaNoticia.setVisibility(View.VISIBLE);
                             } else {

@@ -103,7 +103,7 @@ public class DetalleCultivoBottomSheet extends BottomSheetDialogFragment {
                         .addOnSuccessListener(documentSnapshot -> {
                             if (documentSnapshot.exists() && isAdded()) {
                                 com.danielcarpio.tucosecha.model.Usuario usuario = documentSnapshot.toObject(com.danielcarpio.tucosecha.model.Usuario.class);
-                                if (usuario != null && "administrador".equalsIgnoreCase(usuario.getRol())) {
+                                if (usuario != null && usuario.esAdministrador()) {
                                     btnEditar.setVisibility(View.VISIBLE);
                                     btnEditar.setOnClickListener(v -> {
                                         Cultivo c = new Cultivo();

@@ -3,77 +3,234 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="#F8F9E8">
+
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="80dp" />
+
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="420dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="100dp" />
+
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="460dp" />
+
+    <!-- Soft Green Waves in Bottom Background -->
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_decor_bottom_waves"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <!-- DRAFT STATE -->
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layoutDraftState"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/layoutBottomCestaBar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <ScrollView
+        <!-- Header Section -->
+        <LinearLayout
+            android:id="@+id/layoutHeaderCesta"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="6dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
+            <!-- Top Brand Bar: Logo, Title/Subtitle, Castle -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Crea tu Cesta · Talavera de la Reina"
-                    android:textSize="22sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary" />
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:src="@drawable/ic_sprout_logo"
+                    android:contentDescription="@string/app_name" />
 
-                <TextView
-                    android:id="@+id/tvCestaSubTitle"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Toca un producto para añadirlo a tu lista"
-                    android:textSize="13sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:layout_marginHorizontal="6dp">
 
-                <ProgressBar
-                    android:id="@+id/progressCestaLoading"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginVertical="32dp"
-                    android:visibility="gone" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tu Cesta"
+                        android:fontFamily="@font/poppins_bold"
+                        android:textSize="25sp"
+                        android:textStyle="bold"
+                        android:textColor="#124B38"
+                        android:includeFontPadding="false" />
 
-                <TextView
-                    android:id="@+id/tvCestaEmpty"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="No hay productos listos para cosechar esta semana"
-                    android:textSize="16sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:gravity="center"
-                    android:layout_marginVertical="32dp"
-                    android:visibility="gone" />
+                    <!-- Subtitle Talavera de la Reina with side lines -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="2dp">
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvCestaCultivos"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="1.5dp"
+                            android:background="#579C49"
+                            android:layout_marginEnd="6dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Talavera de la Reina"
+                            android:fontFamily="@font/poppins_medium"
+                            android:textSize="19sp"
+                            android:textStyle="bold"
+                            android:textColor="#579C49"
+                            android:includeFontPadding="false" />
+
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="1.5dp"
+                            android:background="#579C49"
+                            android:layout_marginStart="6dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:src="@drawable/ic_castle_talavera"
+                    android:contentDescription="@string/app_name" />
 
             </LinearLayout>
 
-        </ScrollView>
-    </LinearLayout>
+            <!-- Explanatory line with side lines -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="8dp">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="1.5dp"
+                    android:background="#579C49"
+                    android:layout_marginEnd="8dp" />
+
+                <TextView
+                    android:id="@+id/tvCestaSubTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Toca un producto para añadirlo a tu lista"
+                    android:fontFamily="@font/poppins_regular"
+                    android:textSize="13sp"
+                    android:textStyle="italic"
+                    android:textColor="#124B38"
+                    android:includeFontPadding="false" />
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="1.5dp"
+                    android:background="#579C49"
+                    android:layout_marginStart="8dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Product 2-Column Grid RecyclerView -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCestaCultivos"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="12dp"
+            android:clipToPadding="false"
+            app:layout_constraintTop_toBottomOf="@id/layoutHeaderCesta"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <ProgressBar
+            android:id="@+id/progressCestaLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminateTint="#258D32"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="@id/rvCestaCultivos"
+            app:layout_constraintBottom_toBottomOf="@id/rvCestaCultivos"
+            app:layout_constraintStart_toStartOf="@id/rvCestaCultivos"
+            app:layout_constraintEnd_toEndOf="@id/rvCestaCultivos" />
+
+        <TextView
+            android:id="@+id/tvCestaEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No hay productos listos para cosechar esta semana"
+            android:fontFamily="@font/poppins_medium"
+            android:textSize="16sp"
+            android:textColor="#64746B"
+            android:visibility="gone"
+            android:gravity="center"
+            app:layout_constraintTop_toTopOf="@id/rvCestaCultivos"
+            app:layout_constraintBottom_toBottomOf="@id/rvCestaCultivos"
+            app:layout_constraintStart_toStartOf="@id/rvCestaCultivos"
+            app:layout_constraintEnd_toEndOf="@id/rvCestaCultivos" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- STATE 1: PREPARANDO PROXIMA CESTA -->
     <LinearLayout
@@ -92,10 +249,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="1dp"
+            app:cardCornerRadius="22dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardElevation="3dp"
             app:strokeWidth="1dp"
-            app:strokeColor="#E4EAD8">
+            app:strokeColor="#EFF3E6">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -108,7 +266,7 @@
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:src="@drawable/ic_cesta"
-                    app:tint="?attr/colorPrimary"
+                    app:tint="#258D32"
                     android:contentDescription="@string/app_name"
                     android:layout_marginBottom="16dp" />
 
@@ -116,17 +274,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Estamos preparando la próxima cesta"
+                    android:fontFamily="@font/poppins_bold"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="#124B38"
                     android:gravity="center" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="El huerto está preparando los productos de la próxima cosecha."
+                    android:fontFamily="@font/poppins_regular"
                     android:textSize="14sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="#64746B"
                     android:gravity="center"
                     android:layout_marginTop="8dp" />
 
@@ -154,15 +314,15 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Short Green Gradient Card -->
+            <!-- Green Gradient Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:cardBackgroundColor="#E8F5E9"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="3dp"
+                app:cardBackgroundColor="#FFFFFF"
                 app:strokeWidth="1dp"
-                app:strokeColor="#C8E6C9"
+                app:strokeColor="#EFF3E6"
                 android:layout_marginBottom="16dp">
 
                 <LinearLayout
@@ -175,17 +335,19 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="¡Pedido realizado!"
+                        android:fontFamily="@font/poppins_bold"
                         android:textSize="20sp"
                         android:textStyle="bold"
-                        android:textColor="#1F5A2A" />
+                        android:textColor="#124B38" />
 
                     <TextView
                         android:id="@+id/tvOrderDoneFechaFranja"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Entrega: ..."
+                        android:fontFamily="@font/poppins_medium"
                         android:textSize="14sp"
-                        android:textColor="#2E7D32"
+                        android:textColor="#258D32"
                         android:layout_marginTop="8dp"
                         android:layout_marginBottom="16dp" />
 
@@ -194,7 +356,10 @@
                         style="@style/Widget.TuCosecha.Button"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
-                        android:text="Ver mis pedidos" />
+                        android:fontFamily="@font/poppins_semibold"
+                        android:text="Ver mis pedidos"
+                        android:backgroundTint="#258D32"
+                        app:cornerRadius="24dp" />
 
                 </LinearLayout>
 
@@ -205,10 +370,11 @@
                 android:id="@+id/cardProximaCesta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="#FFFFFF"
                 app:strokeWidth="1dp"
-                app:strokeColor="#E4EAD8">
+                app:strokeColor="#EFF3E6">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -220,16 +386,18 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Tu próxima cesta"
+                        android:fontFamily="@font/poppins_bold"
                         android:textSize="16sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorPrimary" />
+                        android:textColor="#124B38" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Podrás crear otra cesta cuando el huerto publique productos nuevos. Te avisaremos."
+                        android:fontFamily="@font/poppins_regular"
                         android:textSize="14sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="#64746B"
                         android:layout_marginTop="6dp" />
 
                 </LinearLayout>
@@ -257,10 +425,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="1dp"
+            app:cardCornerRadius="22dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardElevation="3dp"
             app:strokeWidth="1dp"
-            app:strokeColor="#E4EAD8">
+            app:strokeColor="#EFF3E6">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -281,9 +450,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Los pedidos de esta semana están cerrados. La próxima cesta se abrirá cuando el huerto publique la nueva cosecha."
+                    android:fontFamily="@font/poppins_medium"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="#124B38"
                     android:gravity="center" />
 
             </LinearLayout>
@@ -292,16 +462,13 @@
 
     </LinearLayout>
 
-
-
-    <!-- Fixed Bottom Bar -->
+    <!-- Fixed Bottom Bar matching reference design -->
     <LinearLayout
         android:id="@+id/layoutBottomCestaBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="#FFFFFF"
-        android:elevation="8dp"
+        android:background="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -312,53 +479,92 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:paddingHorizontal="20dp"
-            android:paddingTop="6dp"
+            android:paddingTop="4dp"
             android:visibility="gone" />
 
-        <LinearLayout
+        <!-- Floating Card Bottom Bar matching the reference photo -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="72dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="20dp">
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="12dp"
+            android:layout_marginTop="4dp"
+            app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardElevation="5dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#EFF3E6">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
 
-                <TextView
-                    android:id="@+id/tvCestaResumenVariedades"
-                    android:layout_width="wrap_content"
+                <!-- Left: Clipboard checklist icon -->
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:src="@drawable/ic_clipboard_checklist"
+                    android:contentDescription="@string/app_name"
+                    android:layout_marginEnd="10dp" />
+
+                <!-- Center texts -->
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Tu lista: 0 de 8 variedades"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvCestaResumenVariedades"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tu lista: 0 de 0 variedades"
+                        android:fontFamily="@font/poppins_semibold"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="#124B38" />
+
+                    <TextView
+                        android:id="@+id/tvCestaResumenPlan"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Elige un plan para crear tu cesta"
+                        android:fontFamily="@font/poppins_regular"
+                        android:textSize="12sp"
+                        android:textColor="#64746B"
+                        android:layout_marginTop="1dp" />
+
+                </LinearLayout>
+
+                <!-- Right button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCestaAction"
+                    style="@style/Widget.TuCosecha.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="Ver planes"
+                    android:fontFamily="@font/poppins_semibold"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary" />
-
-                <TextView
-                    android:id="@+id/tvCestaResumenPlan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Incluido en tu plan"
-                    android:textSize="13sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:layout_marginTop="2dp" />
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#258D32"
+                    app:cornerRadius="24dp"
+                    app:icon="@drawable/ic_chevron_right_white"
+                    app:iconGravity="textEnd"
+                    app:iconTint="#FFFFFF"
+                    app:iconPadding="4dp"
+                    android:paddingHorizontal="16dp"
+                    android:elevation="2dp" />
 
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCestaAction"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:minWidth="150dp"
-                android:text="Confirmar cesta"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                app:cornerRadius="24dp" />
+        </com.google.android.material.card.MaterialCardView>
 
-        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

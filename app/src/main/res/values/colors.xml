@@ -10,6 +10,15 @@
     <color name="marron">#8B5A2B</color>
     <color name="fondo_crema">#FFFDF7</color>
 
+    <!-- Paleta Cesta Moderna -->
+    <color name="cesta_verde_oscuro">#124B38</color>
+    <color name="cesta_verde_principal">#258D32</color>
+    <color name="cesta_verde_secundario">#579C49</color>
+    <color name="cesta_fondo_crema">#F8F9E8</color>
+    <color name="cesta_blanco">#FFFFFF</color>
+    <color name="cesta_rojo_premium">#EF3838</color>
+    <color name="cesta_texto_secundario">#64746B</color>
+
     <!-- Material 3 mappings for Light Theme -->
     <color name="primary">@color/verde_principal</color>
     <color name="onPrimary">#FFFFFF</color>

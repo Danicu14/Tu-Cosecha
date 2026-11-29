@@ -53,7 +53,7 @@ public class CultivoListAdapter extends ListAdapter<Cultivo, CultivoListAdapter.
     @NonNull
     @Override
     public CultivoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_cultivo, parent, false);
+        View view = LayoutInflater.from(context).inflate(R.layout.item_cultivo_cesta, parent, false);
         return new CultivoViewHolder(view);
     }
 
@@ -70,7 +70,7 @@ public class CultivoListAdapter extends ListAdapter<Cultivo, CultivoListAdapter.
 
         if (fase != null && fase.equalsIgnoreCase("listo")) {
             displayTag = cultivo.getUnidadVenta() != null ? cultivo.getUnidadVenta() : "1 kg";
-            tagBgColor = Color.parseColor("#3E8E2F");
+            tagBgColor = Color.parseColor("#258D32");
             tagTextColor = Color.WHITE;
         } else {
             displayTag = "Temporada";
@@ -81,7 +81,7 @@ public class CultivoListAdapter extends ListAdapter<Cultivo, CultivoListAdapter.
         holder.tvTag.setText(displayTag);
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.RECTANGLE);
-        shape.setCornerRadius(12 * context.getResources().getDisplayMetrics().density);
+        shape.setCornerRadius(14 * context.getResources().getDisplayMetrics().density);
         shape.setColor(tagBgColor);
         holder.tvTag.setBackground(shape);
         holder.tvTag.setTextColor(tagTextColor);
@@ -91,17 +91,17 @@ public class CultivoListAdapter extends ListAdapter<Cultivo, CultivoListAdapter.
 
         if (isScarce && !isPremium) {
             holder.tvLockBadge.setVisibility(View.VISIBLE);
-            holder.itemView.setAlpha(0.5f);
+            holder.viewOpacityOverlay.setVisibility(View.VISIBLE);
         } else if (maxReached) {
             holder.tvLockBadge.setVisibility(View.GONE);
-            holder.itemView.setAlpha(0.5f);
+            holder.viewOpacityOverlay.setVisibility(View.VISIBLE);
         } else {
             holder.tvLockBadge.setVisibility(View.GONE);
-            holder.itemView.setAlpha(1.0f);
+            holder.viewOpacityOverlay.setVisibility(View.GONE);
         }
 
         holder.tvPrecio.setText(cultivo.getUnidadVenta() != null ? cultivo.getUnidadVenta() : "Listo");
-        holder.tvPrecio.setTextColor(Color.parseColor("#1F5A2A"));
+        holder.tvPrecio.setTextColor(Color.parseColor("#64746B"));
 
         int resId = context.getResources().getIdentifier(cultivo.getImagen(), "drawable", context.getPackageName());
         if (resId == 0) {
@@ -118,11 +118,13 @@ public class CultivoListAdapter extends ListAdapter<Cultivo, CultivoListAdapter.
 
     public static class CultivoViewHolder extends RecyclerView.ViewHolder {
         ImageView imgCultivo;
+        View viewOpacityOverlay;
         TextView tvNombre, tvPrecio, tvLockBadge, tvTag;
 
         public CultivoViewHolder(@NonNull View itemView) {
             super(itemView);
             imgCultivo = itemView.findViewById(R.id.imgCultivo);
+            viewOpacityOverlay = itemView.findViewById(R.id.viewOpacityOverlay);
             tvNombre = itemView.findViewById(R.id.tvNombreCultivo);
             tvPrecio = itemView.findViewById(R.id.tvPrecioCultivo);
             tvLockBadge = itemView.findViewById(R.id.tvLockBadge);

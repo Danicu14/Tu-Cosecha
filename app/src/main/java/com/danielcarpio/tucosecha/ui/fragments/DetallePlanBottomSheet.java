@@ -93,6 +93,9 @@ public class DetallePlanBottomSheet extends BottomSheetDialogFragment {
                                 .addOnSuccessListener(aVoid -> {
                                     Mensajes.mostrarExito(btnConfirmar, "¡Suscripción al " + nombre + " completada con éxito!");
                                     dismiss();
+                                    if (getActivity() != null) {
+                                        getActivity().finish();
+                                    }
                                 })
                                 .addOnFailureListener(e -> {
                                     btnConfirmar.setEnabled(true);
