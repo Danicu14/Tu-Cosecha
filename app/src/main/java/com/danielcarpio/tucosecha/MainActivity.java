@@ -412,7 +412,7 @@ public class MainActivity extends AppCompatActivity {
                         .setTitle("Nueva Cosecha")
                         .setMessage("Hay una nueva cosecha disponible")
                         .setPositiveButton("Ver", (d, w) -> {
-                            seleccionar(1);
+                            seleccionar(0);
                             ejecutarSiguienteDialogo();
                         })
                         .setNegativeButton("Cancelar", (d, w) -> ejecutarSiguienteDialogo())
