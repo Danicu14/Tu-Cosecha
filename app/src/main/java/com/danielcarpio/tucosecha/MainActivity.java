@@ -27,6 +27,7 @@ import com.google.firebase.firestore.DocumentChange;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,6 +41,11 @@ public class MainActivity extends AppCompatActivity {
     private ImageView imgCesta, imgProductos, imgNoticias, imgZona;
     private TextView tvCesta, tvProductos, tvNoticias, tvZona;
     private View lineCesta, lineProductos, lineNoticias, lineZona;
+    private View badgeNoticias, badgeCosecha;
+    private String latestNewsId = null;
+    private String latestCosechaId = null;
+    private final java.util.List<Runnable> pendientesDialogos = new java.util.ArrayList<>();
+    private boolean mostrandoDialogo = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +79,9 @@ public class MainActivity extends AppCompatActivity {
         lineNoticias = findViewById(R.id.lineNoticias);
         lineZona = findViewById(R.id.lineZona);
 
+        badgeNoticias = findViewById(R.id.badgeNoticias);
+        badgeCosecha = findViewById(R.id.badgeCosecha);
+
         tabCesta.setOnClickListener(v -> seleccionar(0));
         tabProductos.setOnClickListener(v -> seleccionar(1));
         tabNoticias.setOnClickListener(v -> seleccionar(2));
@@ -80,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
 
         crearCanalesNotificacion();
         verificarYPedirPermisoNotificaciones();
+        verificarNovedadesYCosechas();
 
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         boolean esAdminDirecto = currentUser != null && "dcuzqui@gmail.com".equalsIgnoreCase(currentUser.getEmail());
@@ -274,6 +284,26 @@ public class MainActivity extends AppCompatActivity {
         posicionActual = posicion;
         Fragment fragmento;
 
+        if (posicion == 2) {
+            if (badgeNoticias != null) badgeNoticias.setVisibility(View.GONE);
+            if (latestNewsId != null) {
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                if (user != null) {
+                    getSharedPreferences("prefs_novedades_" + user.getUid(), MODE_PRIVATE)
+                            .edit().putString("last_seen_news_id", latestNewsId).apply();
+                }
+            }
+        } else if (posicion == 1 || posicion == 0) {
+            if (badgeCosecha != null) badgeCosecha.setVisibility(View.GONE);
+            if (latestCosechaId != null) {
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                if (user != null) {
+                    getSharedPreferences("prefs_novedades_" + user.getUid(), MODE_PRIVATE)
+                            .edit().putString("last_seen_cosecha_id", latestCosechaId).apply();
+                }
+            }
+        }
+
         switch (posicion) {
             case 0:
                 fragmento = new CestaFragment();
@@ -295,6 +325,113 @@ public class MainActivity extends AppCompatActivity {
                 .commit();
 
         actualizarInterfazNavegacion(posicion);
+    }
+
+    private void verificarNovedadesYCosechas() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || GestorSesion.esInvitado()) return;
+
+        boolean esAdminDirecto = "dcuzqui@gmail.com".equalsIgnoreCase(user.getEmail());
+        if (esAdminDirecto) return;
+
+        FirebaseFirestore.getInstance().collection("usuarios").document(user.getUid()).get()
+                .addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        String rol = doc.getString("rol");
+                        if ("administrador".equalsIgnoreCase(rol) || "hortelano".equalsIgnoreCase(rol)) {
+                            return;
+                        }
+                    }
+                    ejecutarVerificacionNovedadesYCosechas(user.getUid());
+                })
+                .addOnFailureListener(e -> ejecutarVerificacionNovedadesYCosechas(user.getUid()));
+    }
+
+    private void ejecutarVerificacionNovedadesYCosechas(String uid) {
+        android.content.SharedPreferences prefs = getSharedPreferences("prefs_novedades_" + uid, MODE_PRIVATE);
+
+        FirebaseFirestore.getInstance().collection("noticias")
+                .orderBy("fecha", Query.Direction.DESCENDING)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(newsSnap -> {
+                    if (newsSnap != null && !newsSnap.isEmpty()) {
+                        DocumentSnapshot doc = newsSnap.getDocuments().get(0);
+                        latestNewsId = doc.getId();
+                        String lastSeenNews = prefs.getString("last_seen_news_id", null);
+                        if (lastSeenNews == null) {
+                            prefs.edit().putString("last_seen_news_id", latestNewsId).apply();
+                        } else if (!latestNewsId.equals(lastSeenNews)) {
+                            if (badgeNoticias != null) badgeNoticias.setVisibility(View.VISIBLE);
+                            agregarDialogoNoticiaPendiente();
+                        }
+                    }
+                });
+
+        FirebaseFirestore.getInstance().collection("cosechas")
+                .whereEqualTo("activa", true)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(cosechaSnap -> {
+                    if (cosechaSnap != null && !cosechaSnap.isEmpty()) {
+                        DocumentSnapshot doc = cosechaSnap.getDocuments().get(0);
+                        latestCosechaId = doc.getId();
+                        String lastSeenCosecha = prefs.getString("last_seen_cosecha_id", null);
+                        if (lastSeenCosecha == null) {
+                            prefs.edit().putString("last_seen_cosecha_id", latestCosechaId).apply();
+                        } else if (!latestCosechaId.equals(lastSeenCosecha)) {
+                            if (badgeCosecha != null) badgeCosecha.setVisibility(View.VISIBLE);
+                            agregarDialogoCosechaPendiente();
+                        }
+                    }
+                });
+    }
+
+    private void agregarDialogoNoticiaPendiente() {
+        pendientesDialogos.add(() -> {
+            if (!isFinishing()) {
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(MainActivity.this)
+                        .setTitle("Novedades")
+                        .setMessage("Hay noticias nuevas del huerto")
+                        .setPositiveButton("Ver", (d, w) -> {
+                            seleccionar(2);
+                            ejecutarSiguienteDialogo();
+                        })
+                        .setOnCancelListener(d -> ejecutarSiguienteDialogo())
+                        .show();
+            }
+        });
+        procesarSiguienteDialogo();
+    }
+
+    private void agregarDialogoCosechaPendiente() {
+        pendientesDialogos.add(() -> {
+            if (!isFinishing()) {
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(MainActivity.this)
+                        .setTitle("Nueva Cosecha")
+                        .setMessage("Hay una nueva cosecha disponible")
+                        .setPositiveButton("Ver", (d, w) -> {
+                            seleccionar(1);
+                            ejecutarSiguienteDialogo();
+                        })
+                        .setOnCancelListener(d -> ejecutarSiguienteDialogo())
+                        .show();
+            }
+        });
+        procesarSiguienteDialogo();
+    }
+
+    private void procesarSiguienteDialogo() {
+        if (!mostrandoDialogo && !pendientesDialogos.isEmpty()) {
+            mostrandoDialogo = true;
+            Runnable r = pendientesDialogos.remove(0);
+            r.run();
+        }
+    }
+
+    private void ejecutarSiguienteDialogo() {
+        mostrandoDialogo = false;
+        procesarSiguienteDialogo();
     }
 
     private void actualizarInterfazNavegacion(int posActiva) {
