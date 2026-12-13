@@ -1,25 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/colorSurface"
+    android:background="#F8F9E8"
     android:fitsSystemWindows="true">
+
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPlanes"
+        android:layout_marginTop="20dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPlanes"
+        android:layout_marginTop="30dp" />
+
+    <!-- Soft Green Waves in Bottom Background -->
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_decor_bottom_waves"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarPlanes"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:navigationIcon="@android:drawable/ic_menu_revert"
         app:title="Elige tu plan"
-        app:titleTextColor="?attr/colorPrimary" />
+        app:titleTextColor="#124B38"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPlanesActivity"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="24dp" />
+        android:paddingHorizontal="8dp"
+        android:paddingBottom="24dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPlanes"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

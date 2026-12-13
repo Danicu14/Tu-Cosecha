@@ -1,92 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/colorSurface"
+    android:background="#F8F9E8"
     android:fitsSystemWindows="true">
+
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPublicarCosecha"
+        android:layout_marginTop="20dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPublicarCosecha"
+        android:layout_marginTop="30dp" />
+
+    <!-- Soft Green Waves in Bottom Background -->
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_decor_bottom_waves"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarPublicarCosecha"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:navigationIcon="@android:drawable/ic_menu_revert"
         app:title="Publicar Cosecha Semanal"
-        app:titleTextColor="?attr/colorPrimary" />
+        app:titleTextColor="#124B38"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <ProgressBar
         android:id="@+id/progressPublicarLoading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginVertical="32dp"
-        android:visibility="gone" />
+        android:indeterminateTint="#258D32"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/scrollPublicarCosecha"
+        app:layout_constraintBottom_toBottomOf="@id/scrollPublicarCosecha"
+        app:layout_constraintStart_toStartOf="@id/scrollPublicarCosecha"
+        app:layout_constraintEnd_toEndOf="@id/scrollPublicarCosecha" />
 
     <!-- Error layout -->
     <LinearLayout
         android:id="@+id/layoutErrorPublicar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:orientation="vertical"
         android:gravity="center"
         android:padding="32dp"
-        android:visibility="gone">
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPublicarCosecha"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="No se pudieron cargar los cultivos listos"
+            android:fontFamily="@font/poppins_semibold"
             android:textSize="16sp"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="#124B38"
             android:layout_marginBottom="16dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReintentarPublicar"
-            style="@style/Widget.TuCosecha.Button.Tonal"
+            style="@style/Widget.TuCosecha.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Reintentar" />
+            android:text="Reintentar"
+            android:fontFamily="@font/poppins_semibold"
+            android:backgroundTint="#258D32"
+            app:cornerRadius="24dp" />
 
     </LinearLayout>
 
-    <androidx.core.widget.NestedScrollView
+    <ScrollView
         android:id="@+id/scrollPublicarCosecha"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/toolbarPublicarCosecha"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="16dp"
+            android:paddingBottom="48dp">
 
             <!-- Card Parámetros Generales -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="2dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="#E4EAD8">
+                app:strokeColor="#EFF3E6">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Detalles de entrega"
+                        android:fontFamily="@font/poppins_bold"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorPrimary"
-                        android:layout_marginBottom="12dp" />
+                        android:textColor="#124B38"
+                        android:layout_marginBottom="16dp" />
 
                     <!-- Fecha de entrega (DatePicker) -->
                     <com.google.android.material.textfield.TextInputLayout
@@ -95,6 +149,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Fecha de entrega (mínimo 3 días)"
+                        app:boxBackgroundColor="#FFFFFF"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
@@ -107,6 +162,7 @@
                             android:id="@+id/etFechaEntrega"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_regular"
                             android:focusable="false"
                             android:clickable="true"
                             android:inputType="none" />
@@ -120,6 +176,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Semana de la cosecha"
+                        app:boxBackgroundColor="#FFFFFF"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
@@ -130,19 +187,21 @@
                             android:id="@+id/etSemanaCalculada"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_regular"
                             android:focusable="false"
                             android:clickable="false"
                             android:inputType="none" />
 
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Franja horaria (Exposed Dropdown) -->
+                    <!-- Franja horaria -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilFranjaHoraria"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Franja horaria de recogida"
+                        app:boxBackgroundColor="#FFFFFF"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
@@ -153,6 +212,7 @@
                             android:id="@+id/actvFranjaHoraria"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_regular"
                             android:inputType="none"
                             android:paddingVertical="14dp"
                             android:textSize="15sp" />
@@ -166,6 +226,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Lugar de recogida"
+                        app:boxBackgroundColor="#FFFFFF"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
@@ -176,6 +237,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Huerto Tu Cosecha, vega del Tajo, Talavera de la Reina"
+                            android:fontFamily="@font/poppins_regular"
                             android:inputType="textMultiLine" />
 
                     </com.google.android.material.textfield.TextInputLayout>
@@ -197,16 +259,21 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Cultivos listos para cosecha"
+                    android:fontFamily="@font/poppins_bold"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="#124B38" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCopiarAnterior"
-                    style="@style/Widget.TuCosecha.Button.TextButton"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Copiar anterior" />
+                    android:text="Copiar anterior"
+                    android:fontFamily="@font/poppins_semibold"
+                    android:textColor="#258D32"
+                    android:backgroundTint="@android:color/transparent"
+                    app:backgroundTint="@android:color/transparent" />
 
             </LinearLayout>
 
@@ -224,8 +291,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="No hay cultivos listos para cosechar"
+                    android:fontFamily="@font/poppins_medium"
                     android:textSize="15sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="#64746B" />
 
             </LinearLayout>
 
@@ -254,8 +322,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="16dp"
+                    android:fontFamily="@font/poppins_medium"
                     android:textSize="14sp"
-                    android:textColor="#E65100"
+                    android:textColor="#F57C1B"
                     android:lineSpacingExtra="4dp" />
 
             </com.google.android.material.card.MaterialCardView>
@@ -263,13 +332,17 @@
             <!-- Botón Publicar Cosecha -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPublicarCosechaConfirmar"
+                style="@style/Widget.TuCosecha.Button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="Publicar cosecha"
+                android:fontFamily="@font/poppins_bold"
+                android:backgroundTint="#258D32"
+                app:cornerRadius="26dp"
                 android:layout_marginBottom="24dp" />
 
         </LinearLayout>
 
-    </androidx.core.widget.NestedScrollView>
+    </ScrollView>
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

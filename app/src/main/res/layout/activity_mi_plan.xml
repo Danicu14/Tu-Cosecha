@@ -1,34 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="?attr/colorSurface"
+    android:background="#F8F9E8"
     android:fitsSystemWindows="true">
+
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarMiPlan"
+        android:layout_marginTop="20dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarMiPlan"
+        android:layout_marginTop="30dp" />
+
+    <!-- Soft Green Waves in Bottom Background -->
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_decor_bottom_waves"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarMiPlan"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:navigationIcon="@android:drawable/ic_menu_revert"
         app:title="Mi Plan Actual"
-        app:titleTextColor="?attr/colorPrimary" />
+        app:titleTextColor="#124B38"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/toolbarMiPlan"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp"
+            android:paddingBottom="48dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#EFF3E6">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -40,42 +86,47 @@
                         android:id="@+id/tvMiPlanNombre"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_bold"
                         android:textSize="22sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorPrimary" />
+                        android:textColor="#124B38" />
 
                     <TextView
                         android:id="@+id/tvMiPlanPrecio"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_semibold"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorOnSurface"
+                        android:textColor="#258D32"
                         android:layout_marginTop="4dp" />
 
                     <TextView
                         android:id="@+id/tvMiPlanProductos"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_regular"
                         android:textSize="15sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="#64746B"
                         android:layout_marginTop="12dp" />
 
                     <TextView
                         android:id="@+id/tvMiPlanFecha"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_regular"
                         android:textSize="14sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="#64746B"
                         android:layout_marginTop="6dp" />
 
                     <TextView
                         android:id="@+id/tvMiPlanEstado"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_medium"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="#3E8E2F"
+                        android:textColor="#579C49"
                         android:layout_marginTop="6dp" />
 
                 </LinearLayout>
@@ -84,22 +135,31 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCambiarPlan"
-                style="@style/Widget.TuCosecha.Button.Tonal"
+                style="@style/Widget.TuCosecha.Button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="Cambiar de plan"
+                android:fontFamily="@font/poppins_semibold"
+                android:backgroundTint="#258D32"
+                app:cornerRadius="26dp"
                 android:layout_marginTop="24dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelarSuscripcion"
-                style="@style/Widget.TuCosecha.Button.Destructive"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="Cancelar suscripción"
+                android:fontFamily="@font/poppins_semibold"
+                android:textColor="#124B38"
+                app:strokeColor="#124B38"
+                app:strokeWidth="1dp"
+                android:backgroundTint="#FFFFFF"
+                app:cornerRadius="26dp"
                 android:layout_marginTop="12dp" />
 
         </LinearLayout>
 
     </ScrollView>
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

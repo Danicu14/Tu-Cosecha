@@ -3,30 +3,193 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="#F8F9E8">
 
-    <TextView
-        android:id="@+id/tvNoticiasHeader"
+    <!-- Decorative Botanical Leaves on Left Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="80dp" />
+
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_left"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="420dp" />
+
+    <!-- Decorative Botanical Leaves on Right Margin -->
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="100dp" />
+
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="170dp"
+        android:src="@drawable/ic_decor_leaves_right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="460dp" />
+
+    <!-- Soft Green Waves in Bottom Background -->
+    <ImageView
         android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:src="@drawable/ic_decor_bottom_waves"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- Header Section -->
+    <LinearLayout
+        android:id="@+id/layoutHeader"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Novedades del huerto"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:textColor="?attr/colorPrimary"
-        android:layout_marginTop="16dp"
-        android:layout_marginHorizontal="16dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="6dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Top Brand Bar: Logo, Title/Subtitle, Castle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/ic_sprout_logo"
+                android:contentDescription="@string/app_name" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:layout_marginHorizontal="6dp">
+
+                <TextView
+                    android:id="@+id/tvHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Novedades del huerto"
+                    android:fontFamily="@font/poppins_bold"
+                    android:textSize="25sp"
+                    android:textStyle="bold"
+                    android:textColor="#124B38"
+                    android:includeFontPadding="false" />
+
+                <!-- Subtitle Talavera de la Reina with side lines -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+
+                    <View
+                        android:layout_width="16dp"
+                        android:layout_height="1.5dp"
+                        android:background="#579C49"
+                        android:layout_marginEnd="6dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Talavera de la Reina"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textSize="19sp"
+                        android:textStyle="bold"
+                        android:textColor="#579C49"
+                        android:includeFontPadding="false" />
+
+                    <View
+                        android:layout_width="16dp"
+                        android:layout_height="1.5dp"
+                        android:background="#579C49"
+                        android:layout_marginStart="6dp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/ic_castle_talavera"
+                android:contentDescription="@string/app_name" />
+
+        </LinearLayout>
+
+        <!-- Summary text line with side dashes -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+
+            <View
+                android:layout_width="18dp"
+                android:layout_height="1.5dp"
+                android:background="#579C49"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/tvSummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Toca una noticia para ver los detalles"
+                android:fontFamily="@font/poppins_regular"
+                android:textSize="13sp"
+                android:textStyle="italic"
+                android:textColor="#124B38"
+                android:includeFontPadding="false" />
+
+            <View
+                android:layout_width="18dp"
+                android:layout_height="1.5dp"
+                android:background="#579C49"
+                android:layout_marginStart="8dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvNoticias"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:clipToPadding="false"
+        android:paddingHorizontal="8dp"
         android:paddingBottom="88dp"
-        app:layout_constraintTop_toBottomOf="@id/tvNoticiasHeader"
+        app:layout_constraintTop_toBottomOf="@id/layoutHeader"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -36,6 +199,7 @@
         android:id="@+id/progressBarNoticiasLoading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:indeterminateTint="#258D32"
         android:visibility="gone"
         app:layout_constraintTop_toTopOf="@id/rvNoticias"
         app:layout_constraintBottom_toBottomOf="@id/rvNoticias"
@@ -48,8 +212,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Todavía no hay noticias"
+        android:fontFamily="@font/poppins_medium"
         android:textSize="16sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#64746B"
         android:visibility="gone"
         android:gravity="center"
         app:layout_constraintTop_toTopOf="@id/rvNoticias"
@@ -74,16 +239,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Error al cargar las noticias"
+            android:fontFamily="@font/poppins_medium"
             android:textSize="16sp"
             android:textColor="?attr/colorError"
             android:layout_marginBottom="12dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNoticiasRetry"
+            style="@style/Widget.TuCosecha.Button"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:text="Reintentar"
-            app:cornerRadius="12dp" />
+            android:fontFamily="@font/poppins_semibold"
+            android:textSize="14sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#258D32"
+            app:cornerRadius="24dp"
+            android:paddingHorizontal="20dp" />
 
     </LinearLayout>
 
@@ -95,6 +267,8 @@
         android:src="@android:drawable/ic_input_add"
         android:visibility="gone"
         android:layout_margin="24dp"
+        app:backgroundTint="#258D32"
+        app:tint="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

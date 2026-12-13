@@ -27,10 +27,12 @@ import com.danielcarpio.tucosecha.adapter.CultivoListAdapter;
 import com.danielcarpio.tucosecha.model.Cosecha;
 import com.danielcarpio.tucosecha.model.Cultivo;
 import com.danielcarpio.tucosecha.model.Pedido;
+import com.danielcarpio.tucosecha.model.Plan;
 import com.danielcarpio.tucosecha.model.ProductoCosecha;
+import com.danielcarpio.tucosecha.util.GestorSesion;
 import com.danielcarpio.tucosecha.util.Mensajes;
-import com.danielcarpio.tucosecha.util.SessionManager;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -79,6 +81,7 @@ public class CestaFragment extends Fragment {
     private String userPlan = "ninguno";
     private int maxVariedades = 4;
     private String planNombre = "Ninguno";
+    private boolean esAdmin = false;
     private String activeHarvestId = null;
     private String activeHarvestSemana = null;
     private String activeHarvestLugar = null;
@@ -121,7 +124,7 @@ public class CestaFragment extends Fragment {
             tvSubTitle.setText("Toca un producto para añadirlo a tu lista");
         }
 
-        if (SessionManager.isEsInvitado()) {
+        if (GestorSesion.esInvitado()) {
             userPlan = "invitado";
             maxVariedades = 0;
             planNombre = "Invitado";
@@ -135,8 +138,13 @@ public class CestaFragment extends Fragment {
     }
 
     private void setupBottomBar() {
-        if (userPlan.equalsIgnoreCase("ninguno") || userPlan.equalsIgnoreCase("invitado")) {
-            tvCestaResumenVariedades.setText("Tu cesta: 0 variedades");
+        if (esAdmin) {
+            tvCestaResumenVariedades.setText("Panel del hortelano");
+            tvCestaResumenPlan.setText("Modo Administrador");
+            btnCestaAction.setText("Gestionar cosecha");
+            btnCestaAction.setOnClickListener(v -> startActivity(new Intent(getActivity(), com.danielcarpio.tucosecha.PublicarCosechaActivity.class)));
+        } else if (userPlan.equalsIgnoreCase("ninguno") || userPlan.equalsIgnoreCase("invitado")) {
+            tvCestaResumenVariedades.setText("Tu lista: 0 de 0 variedades");
             tvCestaResumenPlan.setText("Elige un plan para crear tu cesta");
             btnCestaAction.setText("Ver planes");
             btnCestaAction.setOnClickListener(v -> startActivity(new Intent(getActivity(), PlanesActivity.class)));
@@ -185,6 +193,9 @@ public class CestaFragment extends Fragment {
     private void checkUserSubscriptionAndLoadData() {
         FirebaseUser user = mAuth.getCurrentUser();
         if (user != null) {
+            if ("dcuzqui@gmail.com".equalsIgnoreCase(user.getEmail())) {
+                esAdmin = true;
+            }
             if (userListener != null) userListener.remove();
 
             userListener = db.collection("usuarios").document(user.getUid())
@@ -192,25 +203,40 @@ public class CestaFragment extends Fragment {
                         if (!isAdded()) return;
 
                         if (documentSnapshot != null && documentSnapshot.exists()) {
+                            String rol = documentSnapshot.getString("rol");
+                            String email = documentSnapshot.getString("email");
+                            esAdmin = "administrador".equalsIgnoreCase(rol)
+                                    || "hortelano".equalsIgnoreCase(rol)
+                                    || "dcuzqui@gmail.com".equalsIgnoreCase(email)
+                                    || (user.getEmail() != null && "dcuzqui@gmail.com".equalsIgnoreCase(user.getEmail()));
+
                             userPlan = documentSnapshot.getString("plan");
                             if (userPlan == null) userPlan = "ninguno";
 
-                            if (userPlan.equalsIgnoreCase("basico")) {
-                                maxVariedades = 4;
-                                planNombre = "Básico";
-                            } else if (userPlan.equalsIgnoreCase("familiar")) {
-                                maxVariedades = 6;
-                                planNombre = "Familiar";
-                            } else if (userPlan.equalsIgnoreCase("premium")) {
-                                maxVariedades = 8;
-                                planNombre = "Premium";
-                            } else {
+                            if (userPlan.equalsIgnoreCase("ninguno") || userPlan.equalsIgnoreCase("invitado")) {
                                 maxVariedades = 0;
                                 planNombre = "Ninguno";
+                                setupBottomBar();
+                                loadHarvestAndData();
+                            } else {
+                                db.collection("planes").document(userPlan).get()
+                                        .addOnSuccessListener(planDoc -> {
+                                            if (planDoc.exists()) {
+                                                Plan plan = planDoc.toObject(Plan.class);
+                                                if (plan != null) {
+                                                    planNombre = plan.getNombre() != null ? plan.getNombre() : userPlan;
+                                                    maxVariedades = plan.getProductosPorCesta();
+                                                }
+                                            }
+                                            setupBottomBar();
+                                            loadHarvestAndData();
+                                        })
+                                        .addOnFailureListener(e -> {
+                                            maxVariedades = 0;
+                                            setupBottomBar();
+                                            loadHarvestAndData();
+                                        });
                             }
-
-                            setupBottomBar();
-                            loadHarvestAndData();
                         }
                     });
         } else {
@@ -230,7 +256,6 @@ public class CestaFragment extends Fragment {
         if (harvestListener != null) harvestListener.remove();
 
         harvestListener = db.collection("cosechas")
-                .whereEqualTo("activa", true)
                 .addSnapshotListener((value, error) -> {
                     if (!isAdded()) return;
 
@@ -242,19 +267,42 @@ public class CestaFragment extends Fragment {
                     activeHarvestHora = null;
 
                     if (value != null && !value.isEmpty()) {
+                        List<Cosecha> listaCosechas = new ArrayList<>();
                         for (QueryDocumentSnapshot doc : value) {
                             Cosecha cosecha = doc.toObject(Cosecha.class);
                             cosecha.setId(doc.getId());
-                            activeHarvestId = cosecha.getId();
-                            activeHarvestSemana = cosecha.getSemana();
-                            activeHarvestLugar = cosecha.getLugarRecogida();
-                            activeHarvestFecha = cosecha.getFechaRecogida();
-                            activeHarvestHora = cosecha.getHoraRecogida();
+                            listaCosechas.add(cosecha);
+                        }
 
-                            if (cosecha.getProductos() != null) {
-                                activeHarvestProducts.addAll(cosecha.getProductos());
+                        // Ordenar de más reciente a más antigua por fechaMillis
+                        listaCosechas.sort((c1, c2) -> Long.compare(c2.getFechaMillis(), c1.getFechaMillis()));
+
+                        Cosecha cosechaActiva = null;
+                        for (Cosecha c : listaCosechas) {
+                            if (c.isActiva()) {
+                                cosechaActiva = c;
+                                break;
                             }
-                            break;
+                        }
+
+                        if (cosechaActiva == null && !listaCosechas.isEmpty()) {
+                            cosechaActiva = listaCosechas.get(0);
+                        }
+
+                        if (cosechaActiva != null) {
+                            activeHarvestId = cosechaActiva.getId();
+                            activeHarvestSemana = cosechaActiva.getSemana();
+                            activeHarvestLugar = cosechaActiva.getLugarRecogida();
+                            activeHarvestFecha = cosechaActiva.getFechaRecogida();
+                            activeHarvestHora = cosechaActiva.getHoraRecogida();
+
+                            if (cosechaActiva.getProductos() != null) {
+                                activeHarvestProducts.addAll(cosechaActiva.getProductos());
+                            }
+                        }
+
+                        if (userPlan.equalsIgnoreCase("premium") && !activeHarvestProducts.isEmpty()) {
+                            maxVariedades = Math.min(12, activeHarvestProducts.size());
                         }
                     }
 
@@ -402,6 +450,18 @@ public class CestaFragment extends Fragment {
         return -1;
     }
 
+    private void mostrarDialogoLimitePlan() {
+        String planNombreActual = userPlan.equalsIgnoreCase("basico") ? "Básico" : (userPlan.equalsIgnoreCase("familiar") ? "Familiar" : "actual");
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Límite de tu plan")
+                .setMessage("Tu plan " + planNombreActual + " está limitado a " + maxVariedades + " productos. Si quieres puedes modificar tu plan a Premium para elegir más variedades.")
+                .setPositiveButton("Ver planes", (dialog, which) -> {
+                    startActivity(new Intent(getActivity(), PlanesActivity.class));
+                })
+                .setNegativeButton("Entendido", null)
+                .show();
+    }
+
     private void loadCultivosCatalog() {
         boolean selectionMode = !userPlan.equalsIgnoreCase("ninguno") && !userPlan.equalsIgnoreCase("invitado");
 
@@ -421,7 +481,7 @@ public class CestaFragment extends Fragment {
             }
 
             if (selectedCultivos.size() >= maxVariedades) {
-                Mensajes.mostrarInfo(rvCestaCultivos, "Ya tienes tus " + maxVariedades + " variedades. Quita alguna para cambiarla.");
+                mostrarDialogoLimitePlan();
                 return;
             }
 
@@ -432,47 +492,34 @@ public class CestaFragment extends Fragment {
 
         rvCestaCultivos.setAdapter(adapter);
 
-        if (cultivosListener != null) cultivosListener.remove();
+        populateCatalogFromActiveHarvest();
+    }
 
-        cultivosListener = db.collection("cultivos")
-                .whereEqualTo("fase", "listo")
-                .addSnapshotListener((value, error) -> {
-                    if (!isAdded()) return;
+    private void populateCatalogFromActiveHarvest() {
+        if (!isAdded()) return;
+        progressCestaLoading.setVisibility(View.GONE);
 
-                    progressCestaLoading.setVisibility(View.GONE);
+        allListoCultivos.clear();
 
-                    if (value != null) {
-                        allListoCultivos.clear();
-                        for (QueryDocumentSnapshot doc : value) {
-                            Cultivo cultivo = doc.toObject(Cultivo.class);
-                            if (cultivo.getId() == null || cultivo.getId().isEmpty()) {
-                                cultivo.setId(doc.getId());
-                            }
+        for (ProductoCosecha p : activeHarvestProducts) {
+            Cultivo cultivo = new Cultivo();
+            cultivo.setId(p.getNombre());
+            cultivo.setNombre(p.getNombre());
+            cultivo.setImagen(p.getImagen() != null && !p.getImagen().isEmpty() ? p.getImagen() : "logo_tucosecha");
+            cultivo.setFase("listo");
+            cultivo.setUnidadVenta(p.getUnidad() != null ? ("1 " + p.getUnidad()) : "1 kg");
+            allListoCultivos.add(cultivo);
+        }
 
-                            if (selectionMode) {
-                                boolean hasQuantity = false;
-                                for (ProductoCosecha p : activeHarvestProducts) {
-                                    if (p.getNombre().equalsIgnoreCase(cultivo.getNombre())) {
-                                        double cant = 0;
-                                        if (userPlan.contains("basico")) cant = p.getCantidadBasico();
-                                        else if (userPlan.contains("familiar")) cant = p.getCantidadFamiliar();
-                                        else if (userPlan.contains("premium")) cant = p.getCantidadPremium();
+        if (allListoCultivos.isEmpty()) {
+            tvCestaEmpty.setVisibility(View.VISIBLE);
+            rvCestaCultivos.setVisibility(View.GONE);
+        } else {
+            tvCestaEmpty.setVisibility(View.GONE);
+            rvCestaCultivos.setVisibility(View.VISIBLE);
+        }
 
-                                        if (cant > 0) hasQuantity = true;
-                                        break;
-                                    }
-                                }
-                                if (hasQuantity) {
-                                    allListoCultivos.add(cultivo);
-                                }
-                            } else {
-                                allListoCultivos.add(cultivo);
-                            }
-                        }
-
-                        updateCatalogAndThumbnails();
-                    }
-                });
+        updateCatalogAndThumbnails();
     }
 
     private void updateCatalogAndThumbnails() {

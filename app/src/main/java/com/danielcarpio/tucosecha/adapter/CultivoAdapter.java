@@ -74,13 +74,13 @@ public class CultivoAdapter extends RecyclerView.Adapter<CultivoAdapter.CultivoV
 
         if (fase != null && fase.equalsIgnoreCase("listo")) {
             displayTag = cultivo.getUnidadVenta() != null ? cultivo.getUnidadVenta() : "1 kg";
-            tagBgColor = Color.parseColor("#3E8E2F");
+            tagBgColor = Color.parseColor("#258D32");
             tagTextColor = Color.WHITE;
         } else if (cultivo.getEtiquetas() != null && !cultivo.getEtiquetas().isEmpty()) {
             String etiqueta = cultivo.getEtiquetas().get(0);
             displayTag = etiqueta;
             if (etiqueta.equalsIgnoreCase("ecológico")) {
-                tagBgColor = Color.parseColor("#8B5A2B");
+                tagBgColor = Color.parseColor("#579C49");
                 tagTextColor = Color.WHITE;
             } else {
                 tagBgColor = Color.parseColor("#FFB300");
@@ -95,7 +95,7 @@ public class CultivoAdapter extends RecyclerView.Adapter<CultivoAdapter.CultivoV
         holder.tvTag.setText(displayTag);
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.RECTANGLE);
-        shape.setCornerRadius(12 * context.getResources().getDisplayMetrics().density);
+        shape.setCornerRadius(14 * context.getResources().getDisplayMetrics().density);
         shape.setColor(tagBgColor);
         holder.tvTag.setBackground(shape);
         holder.tvTag.setTextColor(tagTextColor);
@@ -115,7 +115,7 @@ public class CultivoAdapter extends RecyclerView.Adapter<CultivoAdapter.CultivoV
             String qtyText = "";
             if (userPlan.equalsIgnoreCase("ninguno") || userPlan.equalsIgnoreCase("invitado")) {
                 qtyText = "● Listo";
-                holder.tvPrecio.setTextColor(Color.parseColor("#3E8E2F"));
+                holder.tvPrecio.setTextColor(Color.parseColor("#258D32"));
             } else {
                 double qty = 0;
                 String harvestUnit = cultivo.getUnidadVenta();
@@ -135,7 +135,7 @@ public class CultivoAdapter extends RecyclerView.Adapter<CultivoAdapter.CultivoV
                 if (qty > 0) {
                     qtyText = com.danielcarpio.tucosecha.util.Formato.cantidad(qty, harvestUnit);
                 }
-                holder.tvPrecio.setTextColor(Color.parseColor("#1F5A2A"));
+                holder.tvPrecio.setTextColor(Color.parseColor("#124B38"));
             }
             holder.tvPrecio.setText(qtyText);
         } else {
@@ -143,10 +143,10 @@ public class CultivoAdapter extends RecyclerView.Adapter<CultivoAdapter.CultivoV
             holder.progressBar.setProgress(cultivo.getProgreso());
             if (fase != null && fase.equalsIgnoreCase("listo")) {
                 holder.tvPrecio.setText("● Listo");
-                holder.tvPrecio.setTextColor(Color.parseColor("#3E8E2F"));
+                holder.tvPrecio.setTextColor(Color.parseColor("#258D32"));
             } else {
                 holder.tvPrecio.setText(cultivo.getProgreso() + "%");
-                holder.tvPrecio.setTextColor(Color.parseColor("#6B7A5E"));
+                holder.tvPrecio.setTextColor(Color.parseColor("#64746B"));
             }
         }
 

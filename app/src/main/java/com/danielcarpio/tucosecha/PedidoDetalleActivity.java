@@ -27,6 +27,13 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.ai.FirebaseAI;
+import com.google.firebase.ai.type.GenerativeBackend;
+import com.google.firebase.ai.GenerativeModel;
+import com.google.firebase.ai.java.GenerativeModelFutures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.FutureCallback;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -51,6 +58,8 @@ public class PedidoDetalleActivity extends AppCompatActivity {
     private Pedido currentPedido;
     private String previousEstado = null;
     private String previousRespuesta = null;
+
+    private static final Map<String, String> cacheRecetas = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,6 +93,9 @@ public class PedidoDetalleActivity extends AppCompatActivity {
 
         btnSolicitarCancelacion.setOnClickListener(v -> mostrarDialogoCancelacion());
 
+        View btnSugerirRecetas = findViewById(R.id.btnSugerirRecetasAI);
+        btnSugerirRecetas.setOnClickListener(v -> generarRecetasConIA());
+
         loadPedidoRealtime();
     }
 
@@ -94,54 +106,107 @@ public class PedidoDetalleActivity extends AppCompatActivity {
 
         pedidoListener = db.collection("pedidos").document(pedidoId)
                 .addSnapshotListener((documentSnapshot, error) -> {
-                    if (error != null) {
-                        Log.e("PEDIDO_DETALLE", "Error al cargar detalle: " + error.getMessage(), error);
-                        Mensajes.mostrarError(btnSolicitarCancelacion, "Error al cargar pedido");
+                    if (error != null || documentSnapshot == null || !documentSnapshot.exists()) {
+                        Log.e("PEDIDO_DETALLE", "Error o sin conexión, cargando desde Room: " + (error != null ? error.getMessage() : "no existe"));
+                        loadFromRoom();
                         return;
                     }
 
-                    if (documentSnapshot != null && documentSnapshot.exists()) {
-                        currentPedido = documentSnapshot.toObject(Pedido.class);
-                        if (currentPedido != null) {
-                            if (currentPedido.getId() == null) currentPedido.setId(documentSnapshot.getId());
+                    currentPedido = documentSnapshot.toObject(Pedido.class);
+                    if (currentPedido != null) {
+                        if (currentPedido.getId() == null) currentPedido.setId(documentSnapshot.getId());
 
-                            String newEstado = currentPedido.getEstado() != null ? currentPedido.getEstado().toLowerCase() : EstadoPedido.CONFIRMADO;
-                            Map<String, Object> cancel = currentPedido.getCancelacion();
-                            String newRespuesta = (cancel != null && cancel.get("respuesta") != null) ? String.valueOf(cancel.get("respuesta")) : null;
+                        String newEstado = currentPedido.getEstado() != null ? currentPedido.getEstado().toLowerCase() : EstadoPedido.CONFIRMADO;
+                        Map<String, Object> cancel = currentPedido.getCancelacion();
+                        String newRespuesta = (cancel != null && cancel.get("respuesta") != null) ? String.valueOf(cancel.get("respuesta")) : null;
 
-                            if (previousEstado != null && !previousEstado.equalsIgnoreCase(newEstado)) {
-                                if (EstadoPedido.CANCELADO.equalsIgnoreCase(newEstado)) {
-                                    if ("aceptada".equalsIgnoreCase(newRespuesta)) {
-                                        Mensajes.mostrarInfo(btnSolicitarCancelacion, "Tu cancelación ha sido aceptada");
-                                    } else {
-                                        Mensajes.mostrarInfo(btnSolicitarCancelacion, "Pedido cancelado");
-                                    }
-                                } else if (EstadoPedido.EN_CAMINO.equalsIgnoreCase(newEstado)) {
-                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "¡Tu pedido está en camino!");
-                                } else if (EstadoPedido.LISTO_PARA_RECOGER.equalsIgnoreCase(newEstado)) {
-                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "Tu cesta te espera en el huerto");
-                                } else if (EstadoPedido.PREPARANDO.equalsIgnoreCase(newEstado)) {
-                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "Estamos preparando tu cesta");
-                                } else if (EstadoPedido.ENTREGADO.equalsIgnoreCase(newEstado)) {
-                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "¡Cesta entregada! Que aproveche");
-                                } else {
-                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, EstadoPedido.getMensajeEstado(newEstado));
-                                }
-                            } else if (previousRespuesta != null && !previousRespuesta.equalsIgnoreCase(newRespuesta)) {
-                                if ("rechazada".equalsIgnoreCase(newRespuesta)) {
-                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "El huerto no ha podido cancelar tu pedido");
-                                } else if ("aceptada".equalsIgnoreCase(newRespuesta)) {
+                        if (previousEstado != null && !previousEstado.equalsIgnoreCase(newEstado)) {
+                            if (EstadoPedido.CANCELADO.equalsIgnoreCase(newEstado)) {
+                                if ("aceptada".equalsIgnoreCase(newRespuesta)) {
                                     Mensajes.mostrarInfo(btnSolicitarCancelacion, "Tu cancelación ha sido aceptada");
+                                } else {
+                                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "Pedido cancelado");
                                 }
+                            } else if (EstadoPedido.EN_CAMINO.equalsIgnoreCase(newEstado)) {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, "¡Tu pedido está en camino!");
+                            } else if (EstadoPedido.LISTO_PARA_RECOGER.equalsIgnoreCase(newEstado)) {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, "Tu cesta te espera en el huerto");
+                            } else if (EstadoPedido.PREPARANDO.equalsIgnoreCase(newEstado)) {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, "Estamos preparando tu cesta");
+                            } else if (EstadoPedido.ENTREGADO.equalsIgnoreCase(newEstado)) {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, "¡Cesta entregada! Que aproveche");
+                            } else {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, EstadoPedido.getMensajeEstado(newEstado));
                             }
-
-                            previousEstado = newEstado;
-                            previousRespuesta = newRespuesta;
-
-                            updateUI();
+                        } else if (previousRespuesta != null && !previousRespuesta.equalsIgnoreCase(newRespuesta)) {
+                            if ("rechazada".equalsIgnoreCase(newRespuesta)) {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, "El huerto no ha podido cancelar tu pedido");
+                            } else if ("aceptada".equalsIgnoreCase(newRespuesta)) {
+                                Mensajes.mostrarInfo(btnSolicitarCancelacion, "Tu cancelación ha sido aceptada");
+                            }
                         }
+
+                        previousEstado = newEstado;
+                        previousRespuesta = newRespuesta;
+
+                        updateUI();
                     }
                 });
+    }
+
+    private void loadFromRoom() {
+        java.util.concurrent.Executors.newSingleThreadExecutor().execute(() -> {
+            com.danielcarpio.tucosecha.db.PedidoConProductos pcp = com.danielcarpio.tucosecha.db.AppDatabase.getInstance(this).pedidoDao().obtenerPorId(pedidoId);
+            if (pcp != null) {
+                currentPedido = convertirAmodel(pcp);
+                runOnUiThread(() -> {
+                    updateUI();
+                    Mensajes.mostrarInfo(btnSolicitarCancelacion, "Sin conexión: mostrando detalle guardado");
+                });
+            } else {
+                runOnUiThread(() -> Mensajes.mostrarError(btnSolicitarCancelacion, "No se pudo cargar el pedido"));
+            }
+        });
+    }
+
+    private static Pedido convertirAmodel(com.danielcarpio.tucosecha.db.PedidoConProductos pConProd) {
+        com.danielcarpio.tucosecha.db.PedidoEntity e = pConProd.pedido;
+        Pedido p = new Pedido();
+        p.setId(e.getId());
+        p.setUid(e.getUid());
+        p.setIdCosecha(e.getIdCosecha());
+        p.setSemana(e.getSemana());
+        p.setPlan(e.getPlan());
+        p.setMetodoEntrega(e.getMetodoEntrega());
+
+        Map<String, Object> dir = new HashMap<>();
+        if (e.getDireccionResumen() != null) {
+            String[] parts = e.getDireccionResumen().split(",");
+            dir.put("calle", parts[0].trim());
+            if (parts.length > 1) {
+                dir.put("localidad", parts[1].trim());
+            }
+        }
+        p.setDireccion(dir);
+        p.setLugarRecogida(e.getLugarRecogida());
+        p.setFechaEntrega(e.getFechaEntrega());
+        p.setHoraEntrega(e.getHoraEntrega());
+        p.setEstado(e.getEstado());
+        p.setFechaPedido(e.getFechaPedido());
+
+        List<Map<String, Object>> prods = new java.util.ArrayList<>();
+        if (pConProd.productos != null) {
+            for (com.danielcarpio.tucosecha.db.PedidoProductoEntity pe : pConProd.productos) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("nombre", pe.getNombre());
+                map.put("imagen", pe.getImagen());
+                map.put("unidad", pe.getUnidad());
+                map.put("cantidad", pe.getCantidad());
+                prods.add(map);
+            }
+        }
+        p.setProductos(prods);
+        return p;
     }
 
     private void updateUI() {
@@ -336,6 +401,142 @@ public class PedidoDetalleActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Mensajes.mostrarError(btnSolicitarCancelacion, "Error al enviar solicitud: " + e.getMessage());
                 });
+    }
+
+    private void generarRecetasConIA() {
+        if (pedidoId != null && cacheRecetas.containsKey(pedidoId)) {
+            mostrarDialogoRecetas(cacheRecetas.get(pedidoId));
+            return;
+        }
+
+        if (currentPedido == null || currentPedido.getProductos() == null || currentPedido.getProductos().isEmpty()) {
+            Mensajes.mostrarError(btnSolicitarCancelacion, "No hay productos en este pedido para sugerir recetas");
+            return;
+        }
+
+        View btnSugerirRecetas = findViewById(R.id.btnSugerirRecetasAI);
+        View progressCard = findViewById(R.id.progressAiCard);
+        View layoutContent = findViewById(R.id.layoutAiContent);
+
+        btnSugerirRecetas.setEnabled(false);
+        if (progressCard != null) progressCard.setVisibility(View.VISIBLE);
+        if (layoutContent != null) layoutContent.setAlpha(0.3f);
+
+        StringBuilder productosStr = new StringBuilder();
+        for (Map<String, Object> p : currentPedido.getProductos()) {
+            Object nombre = p.get("nombre");
+            if (nombre != null) {
+                productosStr.append(nombre.toString()).append(", ");
+            }
+        }
+
+        String prompt = "Eres un chef rápido. Sugiere 2 recetas de cocina muy sencillas y deliciosas usando: " + productosStr.toString() + ". Breve y directo.";
+
+        final boolean[] responded = {false};
+        android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        Runnable timeoutRunnable = () -> {
+            if (!responded[0]) {
+                responded[0] = true;
+                btnSugerirRecetas.setEnabled(true);
+                if (progressCard != null) progressCard.setVisibility(View.GONE);
+                if (layoutContent != null) layoutContent.setAlpha(1.0f);
+                Mensajes.mostrarError(btnSolicitarCancelacion, "El servicio de recetas no está disponible ahora mismo, inténtalo más tarde");
+            }
+        };
+
+        // Timeout a los 30 segundos
+        handler.postDelayed(timeoutRunnable, 30000);
+
+        try {
+            GenerativeModel ai = FirebaseAI.getInstance(GenerativeBackend.googleAI())
+                    .generativeModel("gemini-3.8-flash");
+            GenerativeModelFutures model = GenerativeModelFutures.from(ai);
+
+            com.google.firebase.ai.type.Content content = new com.google.firebase.ai.type.Content(
+                    "user",
+                    java.util.Collections.singletonList(new com.google.firebase.ai.type.TextPart(prompt))
+            );
+
+            ListenableFuture<com.google.firebase.ai.type.GenerateContentResponse> response = model.generateContent(content);
+            Futures.addCallback(response, new FutureCallback<com.google.firebase.ai.type.GenerateContentResponse>() {
+                @Override
+                public void onSuccess(com.google.firebase.ai.type.GenerateContentResponse result) {
+                    if (!responded[0]) {
+                        responded[0] = true;
+                        handler.removeCallbacks(timeoutRunnable);
+                        btnSugerirRecetas.setEnabled(true);
+                        if (progressCard != null) progressCard.setVisibility(View.GONE);
+                        if (layoutContent != null) layoutContent.setAlpha(1.0f);
+
+                        String text = result != null ? result.getText() : null;
+                        if (text == null || text.isEmpty()) {
+                            Mensajes.mostrarError(btnSolicitarCancelacion, "No se pudieron generar las recetas, inténtalo más tarde");
+                            return;
+                        }
+
+                        if (pedidoId != null) {
+                            cacheRecetas.put(pedidoId, text);
+                        }
+                        runOnUiThread(() -> mostrarDialogoRecetas(text));
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Throwable t) {
+                    if (!responded[0]) {
+                        responded[0] = true;
+                        handler.removeCallbacks(timeoutRunnable);
+                        btnSugerirRecetas.setEnabled(true);
+                        if (progressCard != null) progressCard.setVisibility(View.GONE);
+                        if (layoutContent != null) layoutContent.setAlpha(1.0f);
+
+                        Log.e("FIREBASE_AI", "Error al generar recetas: " + (t.getMessage() != null ? t.getMessage() : "unknown"), t);
+                        String errorMsg;
+                        String errStr = t.getMessage() != null ? t.getMessage().toLowerCase() : "";
+                        if (errStr.contains("unknownhost") || errStr.contains("network") || errStr.contains("connect") || errStr.contains("timeout") || errStr.contains("internet")) {
+                            errorMsg = "No hay conexión para generar recetas";
+                        } else if (errStr.contains("403") || errStr.contains("app check") || errStr.contains("unauthorized") || errStr.contains("forbidden") || errStr.contains("api key")) {
+                            errorMsg = "El servicio de recetas no está disponible ahora mismo, inténtalo más tarde";
+                        } else {
+                            errorMsg = "No se pudieron generar las recetas, inténtalo más tarde";
+                        }
+
+                        String finalError = errorMsg;
+                        runOnUiThread(() -> Mensajes.mostrarError(btnSolicitarCancelacion, finalError));
+                    }
+                }
+            }, androidx.core.content.ContextCompat.getMainExecutor(this));
+
+        } catch (Exception e) {
+            if (!responded[0]) {
+                responded[0] = true;
+                handler.removeCallbacks(timeoutRunnable);
+                btnSugerirRecetas.setEnabled(true);
+                if (progressCard != null) progressCard.setVisibility(View.GONE);
+                if (layoutContent != null) layoutContent.setAlpha(1.0f);
+
+                Log.e("FIREBASE_AI", "Excepción al inicializar IA: " + (e.getMessage() != null ? e.getMessage() : "unknown"), e);
+                Mensajes.mostrarError(btnSolicitarCancelacion, "No se pudieron generar las recetas, inténtalo más tarde");
+            }
+        }
+    }
+
+    private void mostrarDialogoRecetas(String recetaTexto) {
+        android.widget.ScrollView scrollView = new android.widget.ScrollView(this);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        scrollView.setPadding(pad, pad, pad, pad);
+
+        TextView tv = new TextView(this);
+        tv.setText(recetaTexto);
+        tv.setTextSize(14f);
+        tv.setTextColor(androidx.core.content.ContextCompat.getColor(this, android.R.color.black));
+        scrollView.addView(tv);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("🍳 Recetas sugeridas con IA")
+                .setView(scrollView)
+                .setPositiveButton("Cerrar", null)
+                .show();
     }
 
     @Override

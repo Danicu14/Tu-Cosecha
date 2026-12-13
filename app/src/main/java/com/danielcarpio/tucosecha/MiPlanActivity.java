@@ -1,6 +1,8 @@
 package com.danielcarpio.tucosecha;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -44,9 +46,9 @@ public class MiPlanActivity extends AppCompatActivity {
         btnCambiarPlan = findViewById(R.id.btnCambiarPlan);
         btnCancelarSuscripcion = findViewById(R.id.btnCancelarSuscripcion);
 
-        loadCurrentPlan();
-
-        btnCambiarPlan.setOnClickListener(v -> finish());
+        btnCambiarPlan.setOnClickListener(v -> {
+            startActivity(new Intent(MiPlanActivity.this, PlanesActivity.class));
+        });
 
         btnCancelarSuscripcion.setOnClickListener(v -> {
             new MaterialAlertDialogBuilder(this)
@@ -56,6 +58,12 @@ public class MiPlanActivity extends AppCompatActivity {
                     .setNegativeButton("No", null)
                     .show();
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadCurrentPlan();
     }
 
     private void loadCurrentPlan() {
@@ -79,6 +87,8 @@ public class MiPlanActivity extends AppCompatActivity {
                                                     tvProductos.setText(plan.getProductosPorCesta() + " productos por cesta semanal");
                                                     tvFecha.setText("Fecha de inicio: " + (fecha != null ? fecha : "-"));
                                                     tvEstado.setText("Estado: " + (estado != null ? estado : "activa"));
+                                                    btnCambiarPlan.setText("Cambiar de plan");
+                                                    btnCancelarSuscripcion.setVisibility(View.VISIBLE);
                                                 }
                                             }
                                         });
@@ -88,6 +98,8 @@ public class MiPlanActivity extends AppCompatActivity {
                                 tvProductos.setText("-");
                                 tvFecha.setText("-");
                                 tvEstado.setText("Estado: inactivo");
+                                btnCambiarPlan.setText("Elegir plan");
+                                btnCancelarSuscripcion.setVisibility(View.GONE);
                             }
                         }
                     });

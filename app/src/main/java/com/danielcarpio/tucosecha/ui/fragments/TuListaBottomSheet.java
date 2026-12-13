@@ -1,6 +1,9 @@
 package com.danielcarpio.tucosecha.ui.fragments;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -179,6 +182,21 @@ public class TuListaBottomSheet extends BottomSheetDialogFragment {
             });
             sheet.show(getParentFragmentManager(), "DireccionBottomSheet");
         });
+
+        MaterialButton btnVerMapaHuerto = view.findViewById(R.id.btnVerMapaHuerto);
+        if (btnVerMapaHuerto != null) {
+            btnVerMapaHuerto.setOnClickListener(v -> {
+                String geoUri = "geo:39.943064,-4.851005?q=39.943064,-4.851005(Huerto+Tu+Cosecha)";
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(geoUri));
+                intent.setPackage("com.google.android.apps.maps");
+                try {
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/?q=39.943064,-4.851005"));
+                    startActivity(webIntent);
+                }
+            });
+        }
 
         btnConfirmarPedido.setOnClickListener(v -> confirmarPedido());
 

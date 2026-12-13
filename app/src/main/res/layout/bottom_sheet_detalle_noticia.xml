@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="?attr/colorSurface"
+    android:background="#F8F9E8"
     android:paddingBottom="32dp">
 
     <ImageView
@@ -33,6 +33,8 @@
                 android:id="@+id/chipBottomSheetCategoria"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_medium"
+                android:textSize="12sp"
                 app:chipStrokeWidth="0dp" />
 
             <View
@@ -44,8 +46,9 @@
                 android:id="@+id/tvBottomSheetFecha"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_medium"
                 android:textSize="13sp"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="#64746B" />
 
         </LinearLayout>
 
@@ -53,33 +56,36 @@
             android:id="@+id/tvBottomSheetTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_bold"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="#124B38"
             android:layout_marginBottom="8dp" />
 
         <TextView
             android:id="@+id/tvBottomSheetAutor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_medium"
             android:textSize="13sp"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="#579C49"
             android:textStyle="italic"
             android:layout_marginBottom="16dp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="?attr/colorSurfaceVariant"
+            android:background="#E4EAD8"
             android:layout_marginBottom="16dp" />
 
         <TextView
             android:id="@+id/tvBottomSheetContenido"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="?attr/colorOnSurface"
-            android:lineSpacingMultiplier="1.2" />
+            android:fontFamily="@font/poppins_regular"
+            android:textSize="15sp"
+            android:textColor="#124B38"
+            android:lineSpacingMultiplier="1.3" />
 
     </LinearLayout>
 

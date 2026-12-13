@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="65dp"
+    android:viewportWidth="400"
+    android:viewportHeight="130">
+    <!-- Wave layer 1 (light green) -->
+    <path
+        android:fillColor="#C6E7B8"
+        android:fillAlpha="0.65"
+        android:pathData="M0,45 C80,15 180,75 280,35 C340,10 380,30 400,40 L400,130 L0,130 Z" />
+    <!-- Wave layer 2 (medium green) -->
+    <path
+        android:fillColor="#8AC678"
+        android:fillAlpha="0.75"
+        android:pathData="M0,70 C90,40 190,90 290,60 C350,40 385,55 400,60 L400,130 L0,130 Z" />
+    <!-- Wave layer 3 (darker green at base) -->
+    <path
+        android:fillColor="#4F9242"
+        android:fillAlpha="0.85"
+        android:pathData="M0,95 C100,75 220,110 320,85 C370,75 390,85 400,90 L400,130 L0,130 Z" />
+</vector>

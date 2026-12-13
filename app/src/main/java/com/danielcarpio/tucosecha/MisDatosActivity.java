@@ -48,11 +48,49 @@ public class MisDatosActivity extends AppCompatActivity {
         btnGuardar = findViewById(R.id.btnGuardarMisDatos);
         btnCambiarPassword = findViewById(R.id.btnCambiarPassword);
 
+        com.google.android.material.materialswitch.MaterialSwitch switchNotificaciones = findViewById(R.id.switchNotificaciones);
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser != null && switchNotificaciones != null) {
+            android.content.SharedPreferences prefs = getSharedPreferences("prefs_tucosecha", MODE_PRIVATE);
+            boolean enabled = prefs.getBoolean("notif_enabled_" + currentUser.getUid(), true);
+            switchNotificaciones.setChecked(enabled);
+
+            switchNotificaciones.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                prefs.edit().putBoolean("notif_enabled_" + currentUser.getUid(), isChecked).apply();
+                if (isChecked) {
+                    com.danielcarpio.tucosecha.util.ComprobarNovedadesWorker.programarTrabajo(this);
+                    Mensajes.mostrarExito(buttonView, "Notificaciones activadas");
+                } else {
+                    com.danielcarpio.tucosecha.util.ComprobarNovedadesWorker.cancelarTrabajo(this, currentUser.getUid());
+                    Mensajes.mostrarInfo(buttonView, "Notificaciones desactivadas");
+                }
+            });
+        }
+
         loadUserData();
 
         btnGuardar.setOnClickListener(v -> guardarCambios());
 
         btnCambiarPassword.setOnClickListener(v -> cambiarPassword());
+
+        MaterialButton btnBorrarHistorial = findViewById(R.id.btnBorrarHistorialLocal);
+        btnBorrarHistorial.setOnClickListener(v -> {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle("Borrar historial local")
+                    .setMessage("¿Estás seguro de que deseas borrar el historial de pedidos guardado en este dispositivo?")
+                    .setPositiveButton("Sí, borrar", (dialog, which) -> {
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user != null) {
+                            java.util.concurrent.Executors.newSingleThreadExecutor().execute(() -> {
+                                com.danielcarpio.tucosecha.db.AppDatabase.getInstance(MisDatosActivity.this)
+                                        .pedidoDao().eliminarPorUid(user.getUid());
+                                runOnUiThread(() -> Mensajes.mostrarExito(btnBorrarHistorial, "Historial local borrado correctamente"));
+                            });
+                        }
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+        });
     }
 
     private void loadUserData() {
