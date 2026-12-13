@@ -92,6 +92,13 @@ public class LoginActivity extends AppCompatActivity {
                     establecerCargando(false);
                     if (tarea.isSuccessful()) {
                         GestorSesion.setEsInvitado(false);
+                        if (mAuth.getCurrentUser() != null) {
+                            android.content.SharedPreferences prefs = getSharedPreferences("prefs_tucosecha", MODE_PRIVATE);
+                            boolean enabled = prefs.getBoolean("notif_enabled_" + mAuth.getCurrentUser().getUid(), true);
+                            if (enabled) {
+                                com.danielcarpio.tucosecha.util.ComprobarNovedadesWorker.programarTrabajo(this);
+                            }
+                        }
                         Mensajes.mostrarExito(btnLogin, "¡Bienvenido de nuevo!");
                         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

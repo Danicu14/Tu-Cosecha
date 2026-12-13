@@ -34,4 +34,6 @@
 
     <string name="logout">Cerrar sesión</string>
     <string name="user_info_loading">Cargando información del usuario…</string>
+    <string name="ai_recipes_title">Crear recetas con IA</string>
+    <string name="ai_recipes_subtitle">Recetas personalizadas con los productos de tu cesta</string>
 </resources>

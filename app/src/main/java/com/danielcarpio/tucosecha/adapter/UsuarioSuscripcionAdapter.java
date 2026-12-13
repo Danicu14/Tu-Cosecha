@@ -51,10 +51,6 @@ public class UsuarioSuscripcionAdapter extends RecyclerView.Adapter<UsuarioSuscr
         double precio = 0.0;
         if (preciosPlanes.containsKey(plan.toLowerCase())) {
             precio = preciosPlanes.get(plan.toLowerCase());
-        } else {
-            if (plan.equalsIgnoreCase("basico")) precio = 15.0;
-            else if (plan.equalsIgnoreCase("familiar")) precio = 25.0;
-            else if (plan.equalsIgnoreCase("premium")) precio = 40.0;
         }
         holder.tvPrecio.setText(String.format("%.2f € / mes", precio));
 

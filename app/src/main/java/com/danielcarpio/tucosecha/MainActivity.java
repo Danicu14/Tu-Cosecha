@@ -17,6 +17,7 @@ import com.danielcarpio.tucosecha.ui.fragments.CestaFragment;
 import com.danielcarpio.tucosecha.ui.fragments.CuentaFragment;
 import com.danielcarpio.tucosecha.ui.fragments.HuertoFragment;
 import com.danielcarpio.tucosecha.ui.fragments.NoticiasFragment;
+import com.danielcarpio.tucosecha.BuildConfig;
 import com.danielcarpio.tucosecha.util.EstadoPedido;
 import com.danielcarpio.tucosecha.util.GestorSesion;
 import com.danielcarpio.tucosecha.util.Mensajes;
@@ -45,6 +46,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        if (BuildConfig.DEBUG) {
+            com.google.firebase.appcheck.FirebaseAppCheck firebaseAppCheck = com.google.firebase.appcheck.FirebaseAppCheck.getInstance();
+            firebaseAppCheck.installAppCheckProviderFactory(
+                    com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory.getInstance()
+            );
+        }
+
         tabCesta = findViewById(R.id.navCesta);
         tabProductos = findViewById(R.id.navProductos);
         tabNoticias = findViewById(R.id.navNoticias);
@@ -70,28 +78,41 @@ public class MainActivity extends AppCompatActivity {
         tabNoticias.setOnClickListener(v -> seleccionar(2));
         tabZona.setOnClickListener(v -> seleccionar(3));
 
+        crearCanalesNotificacion();
+        verificarYPedirPermisoNotificaciones();
+
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         boolean esAdminDirecto = currentUser != null && "dcuzqui@gmail.com".equalsIgnoreCase(currentUser.getEmail());
 
+        int pestanaExtra = getIntent().getIntExtra("pestana", -1);
+
         if (savedInstanceState != null) {
-            posicionActual = savedInstanceState.getInt(CLAVE_PESTANA_SELECCIONADA, esAdminDirecto ? 3 : 0);
+            posicionActual = savedInstanceState.getInt(CLAVE_PESTANA_SELECCIONADA, pestanaExtra >= 0 ? pestanaExtra : (esAdminDirecto ? 3 : 0));
             seleccionar(posicionActual);
         } else {
-            seleccionar(esAdminDirecto ? 3 : 0);
+            seleccionar(pestanaExtra >= 0 ? pestanaExtra : (esAdminDirecto ? 3 : 0));
         }
 
-        if (currentUser != null && !GestorSesion.esInvitado() && !esAdminDirecto) {
-            FirebaseFirestore.getInstance().collection("usuarios").document(currentUser.getUid()).get()
-                    .addOnSuccessListener(doc -> {
-                        if (doc.exists()) {
-                            String rol = doc.getString("rol");
-                            if ("administrador".equalsIgnoreCase(rol) || "hortelano".equalsIgnoreCase(rol)) {
-                                if (savedInstanceState == null && posicionActual == 0) {
-                                    seleccionar(3);
+        if (currentUser != null && !GestorSesion.esInvitado()) {
+            android.content.SharedPreferences prefs = getSharedPreferences("prefs_tucosecha", MODE_PRIVATE);
+            boolean enabled = prefs.getBoolean("notif_enabled_" + currentUser.getUid(), true);
+            if (enabled) {
+                com.danielcarpio.tucosecha.util.ComprobarNovedadesWorker.programarTrabajo(this);
+            }
+
+            if (!esAdminDirecto) {
+                FirebaseFirestore.getInstance().collection("usuarios").document(currentUser.getUid()).get()
+                        .addOnSuccessListener(doc -> {
+                            if (doc.exists()) {
+                                String rol = doc.getString("rol");
+                                if ("administrador".equalsIgnoreCase(rol) || "hortelano".equalsIgnoreCase(rol)) {
+                                    if (savedInstanceState == null && posicionActual == 0 && pestanaExtra < 0) {
+                                        seleccionar(3);
+                                    }
                                 }
                             }
-                        }
-                    });
+                        });
+            }
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -99,6 +120,50 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
             return insets;
         });
+    }
+
+    private void crearCanalesNotificacion() {
+        android.app.NotificationManager manager = getSystemService(android.app.NotificationManager.class);
+        if (manager != null) {
+            android.app.NotificationChannel channelNovedades = new android.app.NotificationChannel(
+                    "canal_novedades_huerto",
+                    "Novedades del huerto",
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
+            );
+            manager.createNotificationChannel(channelNovedades);
+
+            android.app.NotificationChannel channelPedidos = new android.app.NotificationChannel(
+                    "canal_pedidos",
+                    "Pedidos",
+                    android.app.NotificationManager.IMPORTANCE_HIGH
+            );
+            manager.createNotificationChannel(channelPedidos);
+        }
+    }
+
+    private void verificarYPedirPermisoNotificaciones() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                if (user != null && !GestorSesion.esInvitado()) {
+                    android.content.SharedPreferences prefs = getSharedPreferences("prefs_tucosecha", MODE_PRIVATE);
+                    boolean dialogShown = prefs.getBoolean("notif_dialog_shown_" + user.getUid(), false);
+                    if (!dialogShown) {
+                        prefs.edit().putBoolean("notif_dialog_shown_" + user.getUid(), true).apply();
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                                .setTitle("Activar notificaciones")
+                                .setMessage("Te avisaremos de novedades del huerto y de tus pedidos")
+                                .setPositiveButton("Permitir", (d, w) -> androidx.core.app.ActivityCompat.requestPermissions(
+                                        this,
+                                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                                        1001
+                                ))
+                                .setNegativeButton("Ahora no", null)
+                                .show();
+                    }
+                }
+            }
+        }
     }
 
     private ListenerRegistration listenerNotificacionesPedidos;

@@ -176,15 +176,15 @@ public class DatosEjemplo {
 
         WriteBatch batch = db.batch();
 
-        Plan basico = new Plan("basico", "Plan Básico", "Ideal para 1-2 personas. Cesta semanal de hortalizas de temporada.", 39.0, "1 persona", 3, false,
+        Plan basico = new Plan("basico", "Plan Básico", "Ideal para 1-2 personas. Cesta semanal de hortalizas de temporada.", 39.0, "1 persona", 4, false,
                 Arrays.asList("Hortalizas frescas de temporada", "Entrega a domicilio o recogida en el huerto", "Recetario exclusivo digital"));
         batch.set(db.collection("planes").document("basico"), basico);
 
-        Plan familiar = new Plan("familiar", "Plan Familiar", "Perfecto para familias. Gran variedad de verduras y frutas frescas.", 69.0, "3-4 personas", 4, false,
+        Plan familiar = new Plan("familiar", "Plan Familiar", "Perfecto para familias. Gran variedad de verduras y frutas frescas.", 69.0, "3-4 personas", 8, false,
                 Arrays.asList("Verduras y frutas de temporada", "Doble ración de productos estrella", "Prioridad en elección de entrega"));
         batch.set(db.collection("planes").document("familiar"), familiar);
 
-        Plan premium = new Plan("premium", "Plan Premium", "Máxima variedad, productos ecológicos extra y visitas guiadas al huerto.", 99.0, "3-4 personas", 6, true,
+        Plan premium = new Plan("premium", "Plan Premium", "Máxima variedad, productos ecológicos extra y visitas guiadas al huerto.", 99.0, "3-4 personas", 12, true,
                 Arrays.asList("Máxima variedad y productos ecológicos extra", "Prioridad absoluta en productos escasos", "Visitas guiadas y talleres en el huerto"));
         batch.set(db.collection("planes").document("premium"), premium);
 

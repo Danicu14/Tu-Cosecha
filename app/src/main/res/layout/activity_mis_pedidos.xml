@@ -58,12 +58,34 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvMisPedidos"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:padding="16dp" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvOfflineNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFF3E0"
+                android:drawableStart="@android:drawable/stat_notify_error"
+                android:drawablePadding="8dp"
+                android:fontFamily="@font/poppins_medium"
+                android:gravity="center_vertical"
+                android:padding="10dp"
+                android:text="Sin conexión: mostrando tu historial guardado"
+                android:textColor="#E65100"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMisPedidos"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:padding="16dp" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/layoutMisPedidosEmpty"

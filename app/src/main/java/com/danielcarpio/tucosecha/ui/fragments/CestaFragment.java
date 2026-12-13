@@ -27,6 +27,7 @@ import com.danielcarpio.tucosecha.adapter.CultivoListAdapter;
 import com.danielcarpio.tucosecha.model.Cosecha;
 import com.danielcarpio.tucosecha.model.Cultivo;
 import com.danielcarpio.tucosecha.model.Pedido;
+import com.danielcarpio.tucosecha.model.Plan;
 import com.danielcarpio.tucosecha.model.ProductoCosecha;
 import com.danielcarpio.tucosecha.util.GestorSesion;
 import com.danielcarpio.tucosecha.util.Mensajes;
@@ -212,22 +213,30 @@ public class CestaFragment extends Fragment {
                             userPlan = documentSnapshot.getString("plan");
                             if (userPlan == null) userPlan = "ninguno";
 
-                            if (userPlan.equalsIgnoreCase("basico")) {
-                                maxVariedades = 4;
-                                planNombre = "Básico";
-                            } else if (userPlan.equalsIgnoreCase("familiar")) {
-                                maxVariedades = 8;
-                                planNombre = "Familiar";
-                            } else if (userPlan.equalsIgnoreCase("premium")) {
-                                maxVariedades = 12;
-                                planNombre = "Premium";
-                            } else {
+                            if (userPlan.equalsIgnoreCase("ninguno") || userPlan.equalsIgnoreCase("invitado")) {
                                 maxVariedades = 0;
                                 planNombre = "Ninguno";
+                                setupBottomBar();
+                                loadHarvestAndData();
+                            } else {
+                                db.collection("planes").document(userPlan).get()
+                                        .addOnSuccessListener(planDoc -> {
+                                            if (planDoc.exists()) {
+                                                Plan plan = planDoc.toObject(Plan.class);
+                                                if (plan != null) {
+                                                    planNombre = plan.getNombre() != null ? plan.getNombre() : userPlan;
+                                                    maxVariedades = plan.getProductosPorCesta();
+                                                }
+                                            }
+                                            setupBottomBar();
+                                            loadHarvestAndData();
+                                        })
+                                        .addOnFailureListener(e -> {
+                                            maxVariedades = 0;
+                                            setupBottomBar();
+                                            loadHarvestAndData();
+                                        });
                             }
-
-                            setupBottomBar();
-                            loadHarvestAndData();
                         }
                     });
         } else {

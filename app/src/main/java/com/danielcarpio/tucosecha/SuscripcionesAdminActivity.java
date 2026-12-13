@@ -55,10 +55,6 @@ public class SuscripcionesAdminActivity extends AppCompatActivity {
         adapter = new UsuarioSuscripcionAdapter(listaSuscritos, preciosPlanes);
         rvUsuarios.setAdapter(adapter);
 
-        preciosPlanes.put("basico", 15.0);
-        preciosPlanes.put("familiar", 25.0);
-        preciosPlanes.put("premium", 40.0);
-
         cargarPreciosPlanesYUsuarios();
     }
 

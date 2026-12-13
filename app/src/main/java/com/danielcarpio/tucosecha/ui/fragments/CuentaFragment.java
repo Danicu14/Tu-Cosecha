@@ -28,6 +28,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 public class CuentaFragment extends Fragment {
 
@@ -181,6 +182,9 @@ public class CuentaFragment extends Fragment {
 
         if (btnLogout != null) {
             btnLogout.setOnClickListener(v -> {
+                FirebaseUser user = mAuth.getCurrentUser();
+                String uid = user != null ? user.getUid() : null;
+                com.danielcarpio.tucosecha.util.ComprobarNovedadesWorker.cancelarTrabajo(requireContext(), uid);
                 mAuth.signOut();
                 GestorSesion.setEsInvitado(false);
                 Intent intent = new Intent(getActivity(), LoginActivity.class);
@@ -292,13 +296,19 @@ public class CuentaFragment extends Fragment {
     private void escucharSolicitudesCancelacion() {
         if (cancelacionesListener != null) cancelacionesListener.remove();
         cancelacionesListener = db.collection("pedidos")
-                .whereEqualTo("estado", com.danielcarpio.tucosecha.util.EstadoPedido.CANCELACION_SOLICITADA)
                 .addSnapshotListener((value, error) -> {
                     if (!isAdded()) return;
                     if (value != null && tvBadgeCancelaciones != null) {
-                        int cantidad = value.size();
-                        if (cantidad > 0) {
-                            tvBadgeCancelaciones.setText(String.valueOf(cantidad));
+                        int count = 0;
+                        for (QueryDocumentSnapshot doc : value) {
+                            String est = doc.getString("estado");
+                            if (est != null && (est.equalsIgnoreCase(com.danielcarpio.tucosecha.util.EstadoPedido.CONFIRMADO)
+                                    || est.equalsIgnoreCase(com.danielcarpio.tucosecha.util.EstadoPedido.CANCELACION_SOLICITADA))) {
+                                count++;
+                            }
+                        }
+                        if (count > 0) {
+                            tvBadgeCancelaciones.setText(String.valueOf(count));
                             tvBadgeCancelaciones.setVisibility(View.VISIBLE);
                         } else {
                             tvBadgeCancelaciones.setVisibility(View.GONE);
