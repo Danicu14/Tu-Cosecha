@@ -397,6 +397,7 @@ public class MainActivity extends AppCompatActivity {
                             seleccionar(2);
                             ejecutarSiguienteDialogo();
                         })
+                        .setNegativeButton("Cancelar", (d, w) -> ejecutarSiguienteDialogo())
                         .setOnCancelListener(d -> ejecutarSiguienteDialogo())
                         .show();
             }
@@ -414,6 +415,7 @@ public class MainActivity extends AppCompatActivity {
                             seleccionar(1);
                             ejecutarSiguienteDialogo();
                         })
+                        .setNegativeButton("Cancelar", (d, w) -> ejecutarSiguienteDialogo())
                         .setOnCancelListener(d -> ejecutarSiguienteDialogo())
                         .show();
             }
