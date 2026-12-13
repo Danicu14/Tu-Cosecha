@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Comprueba que el usuario autenticado tiene el rol de administrador (hortelano)
+    function isAdmin() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'administrador';
+    }
+
+    // Usuarios: cada uno lee y modifica su documento, sin poder cambiar su rol
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.rol == 'suscriptor';
+      allow update: if isAdmin() ||
+                    (request.auth != null && request.auth.uid == uid
+                     && request.resource.data.rol == resource.data.rol);
+    }
+
+    // Datos públicos (también para el modo invitado); solo escribe el administrador
+    match /cultivos/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /noticias/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /planes/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /cosechas/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Pedidos: el cliente solo crea pedidos confirmados y solicita su cancelación;
+    // el resto de cambios de estado los hace el administrador
+    match /pedidos/{id} {
+      allow read: if request.auth != null &&
+                  (isAdmin() || resource == null ||
+                   resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null &&
+                  id.matches('.*_' + request.auth.uid) &&
+                  request.resource.data.uid == request.auth.uid &&
+                  request.resource.data.estado == 'confirmado';
+      allow update: if isAdmin() ||
+                  (request.auth != null &&
+                   resource.data.uid == request.auth.uid &&
+                   request.resource.data.uid == request.auth.uid &&
+                   ((resource.data.estado == 'cancelado' &&
+                     request.resource.data.estado == 'confirmado') ||
+                    (resource.data.estado in ['confirmado', 'preparando'] &&
+                     request.resource.data.estado == 'cancelacion_solicitada' &&
+                     request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['estado', 'estadoPrevio', 'cancelacion']))));
+      allow delete: if isAdmin();
+    }
+
+    // Chats: el id del chat es el uid del usuario; solo ese usuario y el administrador
+    match /chats/{chatId} {
+      allow read, write: if request.auth != null && (request.auth.uid == chatId || isAdmin());
+
+      match /mensajes/{mensajeId} {
+        allow read, create, update: if request.auth != null && (request.auth.uid == chatId || isAdmin());
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}
